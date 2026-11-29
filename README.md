@@ -1,6 +1,8 @@
 # PickleUp – Huấn luyện Pickleball cá nhân
 
-**Backend kho số đo video — 28/11/2026 (đang PR):** bảng `video_analyses` và 3 RPC riêng (ghi idempotent, đọc, xóa) cho bước "lưu số đo lên tài khoản", ngoài log đồng bộ để không làm hỏng PWA cũ ([ADR-0007](docs/decisions/0007-video-analysis-store.md)). Chưa có giao diện lưu; owner cần cài SQL ([ACCOUNT_OPERATIONS §4](docs/ACCOUNT_OPERATIONS.md)).
+**V5.38.0 — 29/11/2026 (đang PR):** **lưu số đo phân tích video vào tài khoản**. Sau khi phân tích, người đã đăng nhập bấm "Lưu số đo vào tài khoản"; mục "Số đo đã lưu" hiện 20 lần gần nhất và cho xóa từng lần. Chỉ gửi số đo, gợi ý và số khung hình; video, khung hình và landmark không bao giờ rời máy. Chỉ lưu khi có mạng (không outbox); khách và bản không có tài khoản thấy kết quả nhưng không lưu. Xem [RELEASE_V5.38.0.md](RELEASE_V5.38.0.md).
+
+**Backend kho số đo video — 28/11/2026 (đã merge #83, owner đã cài SQL 29/11):** bảng `video_analyses` và 3 RPC riêng (ghi idempotent, đọc, xóa), ngoài log đồng bộ để không làm hỏng PWA cũ ([ADR-0007](docs/decisions/0007-video-analysis-store.md), [ACCOUNT_OPERATIONS §4](docs/ACCOUNT_OPERATIONS.md)).
 
 **V5.37.1 — 28/11/2026 (đã phát hành, #82):** phân tích video **nhanh hơn và phân tích được nhiều clip liên tiếp**: lấy khung bằng cách phát video và tạm dừng khi nhận diện (không còn tua từng khung, vốn rất chậm với video HEVC/1080p60 của điện thoại); thêm nút **chọn video có sẵn từ thư viện máy** (trước đây ô chọn mở thẳng camera trên điện thoại), video vẫn không gửi lên máy chủ; khởi động GPU một lần khi tải bộ phân tích; sửa lỗi clip thứ hai báo "Packet timestamp mismatch". Chẩn đoán tách "nhận diện" và "chờ khung". [Release notes](RELEASE_V5.37.1.md).
 

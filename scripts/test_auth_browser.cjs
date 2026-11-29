@@ -114,6 +114,24 @@ async function newOtp(email,seen){
  },30000);
 }
 const dbProof=sql=>execFileSync('docker',['exec','supabase_db_pickleup-v6','psql','-XAt','-U','postgres','-d','postgres','-c',sql],{encoding:'utf8',timeout:15000,stdio:['ignore','pipe','pipe']}).trim();
+// V5.38 video store (ADR-0007) through the real page, SDK session, proxy and RPCs. The analysis itself needs the
+// 21 MB engine, so the summary is handed over through the same event the analysis UI dispatches after a run.
+async function videoStoreUI(page,name,host,owner){
+ const rows=()=>dbProof("select count(*)::text from public.video_analyses where user_id='"+owner+"'::uuid");
+ const offer=at=>page.evaluate(payload=>{document.getElementById('vaResult').hidden=false;document.dispatchEvent(new CustomEvent('pickleup:video-result',{detail:{payload}}))},{analysis_version:'ready-v1',skill:'position',status:'ok',frames_total:40,frames_valid:36,engine:'mediapipe-1.2.3-pose_landmarker_lite',occurred_at:at,view_kind:'side',knee_angle:168.4,hip_angle:150,stance_ratio:null,hand_height:0.05,finding_primary:'knee_straight',finding_secondary:'hands_low'});
+ phase=name+':video_store_empty';await page.evaluate(async()=>{PICKLEUP_ROUTER.openPage('video');await PICKLEUP_PAGE_LOADER.ensure('video')});await hasText(page,'#vaHistoryStatus','Chưa có số đo nào được lưu');
+ phase=name+':video_store_offline_no_request';await offer(new Date().toISOString());await until(()=>page.locator('#vaSaveBtn').isEnabled());
+ await page.context().setOffline(true);await page.locator('#vaSaveBtn').click();await hasText(page,'#vaSaveStatus','ngoại tuyến');await page.context().setOffline(false);
+ assert.equal(host.state.rpc.filter(r=>r.name==='record_video_analysis').length,0);assert.equal(rows(),'0');
+ phase=name+':video_store_save';await page.locator('#vaSaveBtn').click();await hasText(page,'#vaSaveStatus','Đã lưu vào tài khoản');assert.equal(await page.locator('#vaSaveBtn').isDisabled(),true);
+ assert.equal(rows(),'1');assert.equal(dbProof("select knee_angle::text||'|'||finding_primary||'|'||engine from public.video_analyses where user_id='"+owner+"'::uuid"),'168.4|knee_straight|mediapipe-1.2.3-pose_landmarker_lite');
+ const sent=host.state.rpc.filter(r=>r.name==='record_video_analysis');assert.equal(sent.length,1);assert.deepEqual(Object.keys(JSON.parse(sent[0].body)).sort(),['p_client_event_id','p_payload','p_protocol_version']);
+ phase=name+':video_store_reload_reads_server';await page.reload();await page.evaluate(async()=>{PICKLEUP_ROUTER.openPage('video');await PICKLEUP_PAGE_LOADER.ensure('video')});await until(async()=>await page.locator('#vaHistoryList li').count()===1);
+ await hasText(page,'#vaHistoryList li','Gối gần như thẳng');
+ phase=name+':video_store_delete';page.once('dialog',d=>d.accept());await page.locator('#vaHistoryList li button').click();await hasText(page,'#vaHistoryStatus','Chưa có số đo nào được lưu');assert.equal(rows(),'0');
+ phase=name+':video_store_row_for_cascade';await offer(new Date().toISOString());await until(()=>page.locator('#vaSaveBtn').isEnabled());await page.locator('#vaSaveBtn').click();await hasText(page,'#vaSaveStatus','Đã lưu vào tài khoản');assert.equal(rows(),'1');
+ await page.evaluate(async()=>{PICKLEUP_ROUTER.openPage('settings');await PICKLEUP_PAGE_LOADER.ensure('settings')});await hasText(page,authStatus,'Đã đăng nhập');
+}
 async function deleteAccountUI(browser,name,host){
  // Independent fixture account: real OTP sign-in, server data, then self-service
  // deletion through a second emailed code. Verifies Auth user and rows are gone.
@@ -125,6 +143,7 @@ async function deleteAccountUI(browser,name,host){
   await page.evaluate(async()=>{PICKLEUP_ROUTER.openPage('progress');await PICKLEUP_PAGE_LOADER.ensure('progress')});await until(()=>page.locator('#wgDays').isEnabled());await page.locator('#wgDays').selectOption('4');await page.locator('#wgSave').click();await hasText(page,'#wgStatus','chờ đồng bộ');await page.evaluate(()=>PICKLEUP_ROUTER.openPage('settings'));await page.locator('[data-sync-send]').click();await hasText(page,'#syncPilot [role=status]','Đã đồng bộ');
   const owner=(await canonical(page)).owner;assert.equal(/^[a-f0-9-]{36}$/.test(owner),true);
   assert.equal(dbProof("select count(*)::text from public.user_preferences where user_id='"+owner+"'::uuid"),'1');
+  await videoStoreUI(page,name,host,owner);
   phase=name+':delete_ui_phrase_gate';await page.locator('[data-account-delete] summary').click();
   const seen=await mailIds(email);await until(()=>page.locator('[data-delete-send]').isEnabled(),70000);await page.locator('[data-delete-send]').click();await hasText(page,'[data-delete-status]','Mã xác nhận xóa đã được gửi');
   const code=await newOtp(email,seen);await page.locator('[data-delete-otp]').fill(code);await page.locator('[data-delete-phrase]').fill('xoa');assert.equal(await page.locator('[data-delete-confirm]').isDisabled(),true);
@@ -133,8 +152,9 @@ async function deleteAccountUI(browser,name,host){
   phase=name+':delete_ui_server_rows_removed';
   assert.equal(dbProof("select count(*)::text from auth.users where id='"+owner+"'::uuid"),'0');
   assert.equal(dbProof("select (select count(*) from public.user_preferences where user_id='"+owner+"'::uuid)+(select count(*) from pickleup_private.sync_changes where user_id='"+owner+"'::uuid)+(select count(*) from pickleup_private.sync_heads where user_id='"+owner+"'::uuid)"),'0');
+  assert.equal(dbProof("select count(*)::text from public.video_analyses where user_id='"+owner+"'::uuid"),'0');
   assert.equal(host.state.rpc.filter(r=>r.name==='delete_own_account').length>=1,true);
-  process.stdout.write('PASS '+name+': self-service deletion with real second OTP, phrase gate, own Auth user and server rows removed, local session cleared\n');
+  process.stdout.write('PASS '+name+': video summaries saved, listed after reload and deleted through the real RPCs (offline sends nothing); self-service deletion with real second OTP, phrase gate, own Auth user and server rows incl. video summaries removed, local session cleared\n');
  }finally{await context.close()}
 }
 async function purgeProductUI(browser,name,host){

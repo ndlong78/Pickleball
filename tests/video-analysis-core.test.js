@@ -156,3 +156,57 @@ test("in-app browsers that break file pickers are detected; normal Safari/Chrome
  assert.equal(core.inAppBrowser("Mozilla/5.0 (Linux; Android 14; Pixel 8 Build/AP; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/131.0 Mobile Safari/537.36"),"WebView");
  assert.equal(core.inAppBrowser(""),null);
 });
+
+/* V5.38 — summary sent to the account store (ADR-0007). */
+const fs=require("node:fs"),path=require("node:path");
+const migration=fs.readFileSync(path.join(__dirname,"../supabase/migrations/20261128000100_video_analyses.sql"),"utf8");
+const serverKeys=JSON.parse("["+migration.match(/allowed text\[\]:=array\[([^\]]+)\]/)[1].replace(/'/g,'"')+"]");
+const opts={engine:"mediapipe-1.2.3-pose_landmarker_lite",occurredAt:"2026-11-29T03:00:00Z"};
+
+test("an ok result becomes a summary with only server-allowed keys and no landmarks",()=>{
+ const r=core.analyzeReadyPosition(clip(20,{knee:170,hip:175,stance:1.5,hand:0}),SIZE);
+ assert.equal(r.status,"ok");
+ const p=core.toRecord(r,opts);
+ assert.ok(Object.keys(p).every(k=>serverKeys.includes(k)),Object.keys(p).join());
+ assert.equal(p.analysis_version,"ready-v1");assert.equal(p.skill,"position");assert.equal(p.occurred_at,"2026-11-29T03:00:00.000Z");
+ assert.equal(p.finding_primary,r.findings[0].id);assert.equal(p.finding_secondary,r.findings[1].id);
+ assert.equal(p.knee_angle,r.metrics.kneeAngle);assert.equal(p.frames_valid,r.frames.valid);
+ assert.ok(Object.values(p).every(v=>v===null||["string","number"].includes(typeof v)),"flat scalars only: no frames, points or landmarks");
+});
+
+test("an insufficient result carries no metrics, as the server requires",()=>{
+ const r=core.analyzeReadyPosition(clip(3,{}),SIZE);
+ assert.equal(r.status,"insufficient");
+ assert.deepEqual(Object.keys(core.toRecord(r,opts)).sort(),["analysis_version","engine","frames_total","frames_valid","occurred_at","skill","status"]);
+});
+
+test("out-of-range measurements are dropped and unknown finding ids are never sent",()=>{
+ const base={version:"ready-v1",skill:"position",status:"ok",frames:{total:20,valid:20},metrics:{view:"tilted",kneeAngle:181,hipAngle:-1,stanceRatio:25,handHeight:-12.5},findings:[{id:"made_up"},{id:"hands_low"},{id:"hands_low"}]};
+ const p=core.toRecord(base,opts);
+ assert.equal(p.view_kind,"unknown");
+ for(const k of ["knee_angle","hip_angle","stance_ratio","hand_height"])assert.equal(p[k],null,k);
+ assert.equal(p.finding_primary,"hands_low");assert.equal(p.finding_secondary,null);
+ assert.equal(core.toRecord({...base,metrics:{view:"side",kneeAngle:179.96,handHeight:9.994}},opts).knee_angle,180);
+});
+
+test("summaries the server would refuse throw before any request",()=>{
+ const ok={version:"ready-v1",skill:"position",status:"ok",frames:{total:20,valid:20},metrics:{},findings:[]};
+ assert.throws(()=>core.toRecord(ok,{...opts,engine:"MediaPipe · lite"}),/invalid_engine/);
+ assert.throws(()=>core.toRecord(ok,{...opts,occurredAt:"not a date"}),/invalid_time/);
+ assert.throws(()=>core.toRecord(ok,{...opts,occurredAt:"2025-12-31T23:59:59Z"}),/invalid_time/);
+ assert.throws(()=>core.toRecord({...ok,frames:{total:5,valid:6}},opts),/invalid_frames/);
+ assert.throws(()=>core.toRecord({...ok,frames:{total:1001,valid:0}},opts),/invalid_frames/);
+ assert.throws(()=>core.toRecord({...ok,skill:"serve"},opts),/invalid_result/);
+ assert.throws(()=>core.toRecord(null,opts),/invalid_result/);
+});
+
+test("finding ids and titles match the server allowlist and the findings the analysis produces",()=>{
+ const allow=migration.match(/finding_primary text check \(finding_primary in \(([^)]+)\)\)/)[1].replace(/'/g,"").split(",");
+ assert.deepEqual([...core.FINDING_IDS].sort(),allow.sort());
+ const seen=new Map();
+ for(const o of [{knee:170,hip:175,stance:0.6,hand:0},{knee:155,stance:2.6},{knee:100}])for(const view of ["side","front"]){
+  const r=core.analyzeReadyPosition(clip(20,{...o,view}),SIZE);for(const f of r.findings)seen.set(f.id,f.title);
+ }
+ assert.ok(seen.size>=5,[...seen.keys()].join());
+ for(const [id,title] of seen)assert.equal(core.FINDING_TITLES[id],title,id);
+});

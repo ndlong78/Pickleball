@@ -1,8 +1,8 @@
-<!-- PickleUp V5.37 · video · static trusted page markup (ADR-0006) -->
+<!-- PickleUp V5.38 · video · static trusted page markup (ADR-0006) -->
 <section class="section" id="videoAnalysis" data-pickleup-page="video">
 <div class="sectionHead"><div><div class="kicker">Thử nghiệm · Phân tích động tác</div><h2>Phân tích tư thế chuẩn bị</h2><p class="sub">Quay 3–10 giây đứng ở tư thế chuẩn bị (có thể nhún nhẹ). Ứng dụng nhận diện khung xương ngay trên máy và đưa tối đa hai gợi ý chỉnh sửa.</p></div></div>
 <div class="va-notices">
- <p class="va-notice va-privacy"><strong>Video không rời thiết bị.</strong> Không tải lên máy chủ, không lưu lại; đóng trang là video được giải phóng.</p>
+ <p class="va-notice va-privacy"><strong>Video không rời thiết bị.</strong> Không tải lên máy chủ, không lưu lại; đóng trang là video được giải phóng. Chỉ khi bạn bấm lưu, số đo và gợi ý (không có hình) mới được lưu vào tài khoản.</p>
  <p class="va-notice va-caution"><strong>Gợi ý tham khảo.</strong> Ngưỡng ban đầu, chưa được HLV kiểm chứng. Không phải điểm kiểm tra, DUPR hay xác nhận buổi tập. Nếu đau, hãy dừng tập.</p>
 </div>
 <div class="va-grid">
@@ -43,8 +43,18 @@
  <ol id="vaFindings" class="va-findings"></ol>
  <p class="sub" id="vaDisclaimer"></p>
  <table class="va-metrics"><caption>Số đo (trung vị các khung hình rõ)</caption><tbody id="vaMetrics"></tbody></table>
+ <div class="va-save" id="vaSave" hidden>
+  <button id="vaSaveBtn" type="button" class="primary" disabled>Lưu số đo vào tài khoản</button>
+  <p class="sub" id="vaSaveStatus" role="status"></p>
+ </div>
  <p class="sub"><a href="?page=academy#academy">Xem bài Học viện kỹ năng Vị trí</a></p>
 </div>
+<section class="card va-history" id="vaHistory" aria-labelledby="vaHistoryTitle">
+ <h3 id="vaHistoryTitle">Số đo đã lưu</h3>
+ <p class="sub">Chỉ lưu số đo, gợi ý và số khung hình vào tài khoản khi bạn bấm lưu; video không bao giờ được tải lên. Số đo này không phải điểm kiểm tra, DUPR hay xác nhận buổi tập.</p>
+ <p class="sub" id="vaHistoryStatus" role="status"></p>
+ <ol id="vaHistoryList" class="va-history-list"></ol>
+</section>
 <details class="card va-diagnostics" id="vaDiagnostics" hidden>
  <summary>Chẩn đoán hiệu năng (để kiểm thử trên thiết bị thật)</summary>
  <dl id="vaDiagList"></dl>

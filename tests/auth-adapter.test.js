@@ -96,3 +96,19 @@ test('deleteAccount calls only the own-account RPC with the fixed confirmation a
   reply={status:'something_else'};assert.deepEqual(await adapter.deleteAccount('A'),{status:'invalid'});
  }finally{adapter.destroy()}
 });
+
+test('videoRpc reaches only the three video RPCs with the pinned owner token',async()=>{
+ let event,calls=[];
+ const client={auth:{onAuthStateChange(fn){event=fn;return {data:{subscription:{unsubscribe(){}}}}},getSession:async()=>({data:{session:null}})}};
+ const adapter=createAuthAdapter(client,{rpcTransport:async(method,args,token)=>{calls.push({method,args,token});return {status:'ok',rows:[]}}});
+ try{
+  await adapter.ready;
+  assert.equal((await adapter.videoRpc('A','list_video_analyses',{})).status,'auth_required');
+  event('SIGNED_IN',{user:{id:'A',email:'a@example.invalid'},access_token:'fixture-A',expires_at:Math.floor(Date.now()/1000)+3600});
+  for(const method of ['record_video_analysis','list_video_analyses','delete_video_analysis'])assert.equal((await adapter.videoRpc('A',method,{p_protocol_version:1})).status,'ok');
+  for(const method of ['apply_sync_operation','pull_changes','delete_own_account','begin_import'])assert.equal((await adapter.videoRpc('A',method,{})).status,'invalid');
+  assert.equal((await adapter.videoRpc('B','list_video_analyses',{})).status,'auth_required');
+  for(const api of ['syncRpc','eventRpc','planRpc','importRpc'])assert.equal((await adapter[api]('A','record_video_analysis',{})).status,'invalid');
+  assert.deepEqual(calls.map(c=>[c.method,c.token]),[['record_video_analysis','fixture-A'],['list_video_analyses','fixture-A'],['delete_video_analysis','fixture-A']]);
+ }finally{adapter.destroy()}
+});

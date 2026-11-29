@@ -25,3 +25,8 @@ Các dữ liệu hoạt động hiện có (`academy_attempts`, `skill_assessmen
 - pgTAP `supabase/tests/010_video_analyses.test.sql`: quyền, RLS, A/B/anon, replay, dùng lại ID, allowlist khóa, miền giá trị, quota theo tài khoản, cascade khi xóa tài khoản.
 - REST `scripts/test_video.py`: A/B/anonymous qua PostgREST, ghi trực tiếp bị chặn, lỗi không lộ chi tiết, 4 lần ghi đồng thời ở ngưỡng quota chỉ 2 thành công.
 - Gói SQL Editor có preflight (PG17, đúng 10 migration, chưa cài, role hẹp hợp lệ) và fixture kiểm tra sau cài; CI chạy cả hai.
+
+## Triển khai
+- 28/11/2026: backend merge #83; owner cài gói SQL trên project thật 29/11/2026 (`INSTALLED | 20261128000100`).
+- V5.38.0: client `modules/video-analysis-store.js` (controller, chỉ gọi `auth.videoRpc` với ba RPC trên) và `modules/video-analysis-store-ui.js`. Chỉ kết quả `ok` được mời lưu; clip thiếu dữ liệu chỉ hướng dẫn quay lại. RPC thiếu hoặc lỗi máy chủ hiện "Máy chủ chưa nhận được số đo", kết quả vẫn ở trên trang.
+
