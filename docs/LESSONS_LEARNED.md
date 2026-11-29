@@ -107,7 +107,7 @@ Mẫu bắt buộc (`tests/agent-harness.test.js` kiểm tra đủ các trườn
 - **Nguyên nhân gốc:** timestamp tính theo thời gian trong clip (bắt đầu từ 0), trong khi đồ thị MediaPipe ở chế độ VIDEO yêu cầu timestamp tăng dần qua mọi lần `detectForVideo`, kể cả giữa các clip và lần khởi động nóng.
 - **Phòng ngừa:** dùng một đồng hồ đơn điệu cho cả engine (`state.clock`). Mỗi clip lấy mốc mới lớn hơn mọi timestamp đã dùng. Khi đổi cách gọi engine, thử ít nhất hai clip liên tiếp.
 - **Kiểm chứng:** chưa có test tự động (cần engine thật). Tái hiện và kiểm tra bản sửa bằng engine thật trong Chromium headless (V5.37.1, release notes).
-- **Nguồn:** `RELEASE_V5.37.1.md`, `modules/video-analysis-ui.js`.
+- **Nguồn:** `docs/releases/RELEASE_V5.37.1.md`, `modules/video-analysis-ui.js`.
 - **Trạng thái:** active
 
 ## LL-013: Markup trang lazy hiện trước khi script gắn listener; thao tác trong khoảng đó bị mất

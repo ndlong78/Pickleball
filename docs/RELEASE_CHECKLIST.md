@@ -71,14 +71,14 @@ CI chính thức: [`.github/workflows/responsive.yml`](../.github/workflows/resp
 
 ## 5. Versioning & release gates
 
-Áp dụng Semantic Versioning **theo tinh thần tương thích**: PATCH cho sửa lỗi/chi tiết tương thích, MINOR cho tính năng tương thích; MAJOR cho thay đổi hợp đồng lớn hoặc mốc sản phẩm được quyết định có chủ đích. **Không coi MAJOR là lý do cho phép phá vỡ dữ liệu**, cũng không tự ép một mốc UX tương thích thành migration phá vỡ.
+Áp dụng Semantic Versioning **theo tinh thần tương thích**: PATCH cho sửa lỗi/chi tiết tương thích và việc nội bộ/staging sau cờ, MINOR chỉ cho tính năng **người dùng thấy** ([PWA-03], [ADR-0008](decisions/0008-versioning-cadence.md)); MAJOR cho thay đổi hợp đồng lớn hoặc mốc sản phẩm được quyết định có chủ đích. **Không coi MAJOR là lý do cho phép phá vỡ dữ liệu**, cũng không tự ép một mốc UX tương thích thành migration phá vỡ.
 
 **Khi release ứng dụng**, đồng bộ:
 - `package.json` `version`, `window.PICKLEUP_BUILD` trong `index.html`;
 - tất cả asset `?v=` trong shell/service worker;
 - `sw.js` release cache name;
 - tests cache/version/upgrade và testMatch nếu có suite mới;
-- `CHANGELOG.md` có mục mới ở đầu; `README.md`, `ROADMAP.md` (phiên bản hiện hành) và release notes đúng nội dung triển khai.
+- `CHANGELOG.md` có mục mới ở đầu; `README.md`, `ROADMAP.md` (phiên bản hiện hành) đúng nội dung triển khai; bản MINOR có `docs/releases/RELEASE_VX.Y.0.md`, bản PATCH không cần tệp riêng ([PWA-03]).
 
 **Release gate:**
 1. PR CI đúng SHA xanh và kiểm thử/đánh giá không còn blocker.
