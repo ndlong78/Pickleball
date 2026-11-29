@@ -1,6 +1,8 @@
 # PickleUp – Huấn luyện Pickleball cá nhân
 
-**V5.38.0 — 29/11/2026 (đang PR):** **lưu số đo phân tích video vào tài khoản**. Sau khi phân tích, người đã đăng nhập bấm "Lưu số đo vào tài khoản"; mục "Số đo đã lưu" hiện 20 lần gần nhất và cho xóa từng lần. Chỉ gửi số đo, gợi ý và số khung hình; video, khung hình và landmark không bao giờ rời máy. Chỉ lưu khi có mạng (không outbox); khách và bản không có tài khoản thấy kết quả nhưng không lưu. Xem [RELEASE_V5.38.0.md](RELEASE_V5.38.0.md).
+**V5.38.1 — 29/11/2026 (đang PR):** sửa lỗi chọn video ngay khi trang vừa mở bị bỏ qua (thấy qua CI `main` sau V5.38.0, [LL-013](docs/LESSONS_LEARNED.md)). Xem [RELEASE_V5.38.1.md](RELEASE_V5.38.1.md).
+
+**V5.38.0 — 29/11/2026 (đã phát hành, #84):** **lưu số đo phân tích video vào tài khoản**. Sau khi phân tích, người đã đăng nhập bấm "Lưu số đo vào tài khoản"; mục "Số đo đã lưu" hiện 20 lần gần nhất và cho xóa từng lần. Chỉ gửi số đo, gợi ý và số khung hình; video, khung hình và landmark không bao giờ rời máy. Chỉ lưu khi có mạng (không outbox); khách và bản không có tài khoản thấy kết quả nhưng không lưu. Xem [RELEASE_V5.38.0.md](RELEASE_V5.38.0.md).
 
 **Backend kho số đo video — 28/11/2026 (đã merge #83, owner đã cài SQL 29/11):** bảng `video_analyses` và 3 RPC riêng (ghi idempotent, đọc, xóa), ngoài log đồng bộ để không làm hỏng PWA cũ ([ADR-0007](docs/decisions/0007-video-analysis-store.md), [ACCOUNT_OPERATIONS §4](docs/ACCOUNT_OPERATIONS.md)).
 

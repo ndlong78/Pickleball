@@ -104,3 +104,17 @@ test("V5.38 without an account a result cannot be saved and nothing is sent or s
  expect(sent).toEqual([]);
  expect(await page.evaluate(()=>JSON.stringify(Object.keys(localStorage).sort()))).toBe(before);
 });
+
+test("a file picked before the analysis script has loaded is still handled",async({page})=>{
+ // Hold the UI script so the page markup is visible while no listener exists yet (slow network on a phone).
+ let release;const held=new Promise(r=>release=r);
+ await page.route(/modules\/video-analysis-ui\.js/,async route=>{await held;await route.continue()});
+ await page.goto("/?page=home");
+ const ensured=page.evaluate(()=>{PICKLEUP_ROUTER.openPage("video");return PICKLEUP_PAGE_LOADER.ensure("video")});
+ await expect(page.locator("#vaFile")).toBeAttached();
+ expect(await page.evaluate(()=>!!window.PICKLEUP_VIDEO_UI)).toBe(false);
+ await page.locator("#vaFile").setInputFiles({name:"notes.txt",mimeType:"text/plain",buffer:Buffer.from("not a video")});
+ release();await ensured;
+ await expect(page.locator("#vaFileStatus")).toHaveText("Tệp này không phải video.");
+ await expect(page.locator("#vaStage")).toBeHidden();
+});
