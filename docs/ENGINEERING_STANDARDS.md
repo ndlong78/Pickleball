@@ -39,7 +39,7 @@
 
 **Không refactor vượt phạm vi.** Khi thêm tính năng: tìm đúng route, đúng core và UI; khai báo thứ tự phụ thuộc module trong page-loader; nếu cần HTML fragment mới thì cập nhật page-catalog, router/loader, navigation và tests cấu trúc. Không tải mọi feature khi Home mới mở. Không làm mất state/đồng hồ đang hoạt động khi điều hướng nếu thiết kế yêu cầu giữ.
 
-**Sửa UI5.14.1 đang PR:** phản hồi sync theo snapshot outbox hiện tại, có pending/review thì không giữ success cũ; đổi nguồn/tài khoản bỏ phản hồi. Không tự RPC hoặc sửa queue/contract. [Release notes](../RELEASE_V5.14.1.md).
+**Sửa UI5.14.1 đang PR:** phản hồi sync theo snapshot outbox hiện tại, có pending/review thì không giữ success cũ; đổi nguồn/tài khoản bỏ phản hồi. Không tự RPC hoặc sửa queue/contract. [Release notes](releases/RELEASE_V5.14.1.md).
 
 ## 2. Data contracts & bảo toàn dữ liệu (không thay đổi tùy tiện)
 

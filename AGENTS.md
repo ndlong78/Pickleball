@@ -13,7 +13,7 @@ Production: https://pickleup-staging.home-309.workers.dev/ (Cloudflare Workers, 
 ## DOC — tài liệu bắt buộc và thứ tự ưu tiên
 
 - [DOC-01] Trước khi thiết kế/sửa tính năng, đọc **cả ba**: [`docs/PRODUCT_SPEC.md`](docs/PRODUCT_SPEC.md) (tám trang, hành trình sáu bước, chuẩn kỹ thuật tập pickleball, ý nghĩa dữ liệu); [`docs/ENGINEERING_STANDARDS.md`](docs/ENGINEERING_STANDARDS.md) (kiến trúc, kho dữ liệu, responsive, PWA, bảo mật, hiệu năng); [`docs/RELEASE_CHECKLIST.md`](docs/RELEASE_CHECKLIST.md) (test matrix, PR, CI/flaky, versioning, triển khai, chứng cứ).
-- [DOC-02] Khi có mâu thuẫn: yêu cầu cụ thể của người dùng + an toàn/bảo toàn dữ liệu → quy tắc trong tệp này → decision record mới nhất → đặc tả chi tiết → mã và tests đã kiểm chứng. Tài liệu PR/release cũ (`docs/*_PR*.md`, `RELEASE_V*.md`) là **lịch sử**: câu như "không tự merge", "guest vẫn hoạt động", "flags false" trong đó mô tả thời điểm viết, không phải quy tắc hiện hành.
+- [DOC-02] Khi có mâu thuẫn: yêu cầu cụ thể của người dùng + an toàn/bảo toàn dữ liệu → quy tắc trong tệp này → decision record mới nhất → đặc tả chi tiết → mã và tests đã kiểm chứng. Tài liệu PR/release cũ (`docs/*_PR*.md`, `docs/releases/RELEASE_V*.md`) là **lịch sử**: câu như "không tự merge", "guest vẫn hoạt động", "flags false" trong đó mô tả thời điểm viết, không phải quy tắc hiện hành.
 - [DOC-03] Nếu tài liệu lệch với `main`, kiểm tra nguồn thực tế và sửa tài liệu trong cùng PR, không giả định. Không bỏ qua tệp tham chiếu khi thay đổi domain của nó.
 - [DOC-04] Thay V6/cloud/Auth/sync: đọc thêm [`docs/ARCHITECTURE_V6_DATABASE.md`](docs/ARCHITECTURE_V6_DATABASE.md), [`docs/DATA_DICTIONARY.md`](docs/DATA_DICTIONARY.md), [`docs/MIGRATION_RUNBOOK.md`](docs/MIGRATION_RUNBOOK.md), [`docs/THREAT_MODEL.md`](docs/THREAT_MODEL.md), [`docs/CLOUD_DEFAULT_PLAN.md`](docs/CLOUD_DEFAULT_PLAN.md), [`docs/ACCOUNT_OPERATIONS.md`](docs/ACCOUNT_OPERATIONS.md).
 - [DOC-05] Trước nhiệm vụ, đọc các mục liên quan trong [`docs/LESSONS_LEARNED.md`](docs/LESSONS_LEARNED.md). Sau nhiệm vụ, nếu gặp lỗi có giá trị phòng ngừa lâu dài (lặp lại, tốn nhiều vòng sửa, hoặc suýt mất dữ liệu), thêm một mục `LL-NNN` có bằng chứng. Không ghi bài học suy đoán.
@@ -67,6 +67,7 @@ Production: https://pickleup-staging.home-309.workers.dev/ (Cloudflare Workers, 
 
 - [PWA-01] Khi release ứng dụng: đồng bộ `package.json`, `PICKLEUP_BUILD`, mọi `?v=`, cache trong `sw.js`; test update/offline/return-online; không xóa `localStorage`. Thay đổi chỉ tài liệu/test không bump version.
 - [PWA-02] Chỉ tuyên bố nhanh hơn khi có số đo trước/sau cùng điều kiện.
+- [PWA-03] Nhịp phiên bản ([ADR-0008](docs/decisions/0008-versioning-cadence.md)): **MINOR** chỉ khi người dùng thấy tính năng mới hoặc hành vi thay đổi đáng kể; sửa lỗi, cải tiến nhỏ, việc nội bộ/staging sau cờ là **PATCH**; chỉ tài liệu/test/CI thì không bump. Không nâng MINOR chỉ vì PR chạm file app. Release notes riêng `docs/releases/RELEASE_VX.Y.0.md` chỉ cho MINOR; PATCH ghi trong `CHANGELOG.md`.
 
 ## FLOW — quy trình kỹ thuật
 
@@ -74,7 +75,7 @@ Production: https://pickleup-staging.home-309.workers.dev/ (Cloudflare Workers, 
 - [FLOW-02] Chọn phạm vi nhỏ có giá trị; nhánh `feature/vX.Y-*`, `fix/*`, `docs/*` (hoặc nhánh do môi trường chỉ định) từ HEAD mới nhất. Không làm trực tiếp trên `main`, không refactor lớn ngoài phạm vi.
 - [FLOW-03] Triển khai logic/UI/validation cùng unit/Playwright và kiểm thử dữ liệu cũ khi có thay đổi hành vi. Sửa tài liệu thuần: xác minh nội dung, link và chạy CI hiện hữu.
 - [FLOW-04] Chạy `npm run test:unit` và `npm run test:responsive` bằng Node 24, Chromium + WebKit; kiểm viewport, reload, điều hướng, ngày giờ địa phương và offline nếu liên quan.
-- [FLOW-05] Mỗi release thêm mục ở đầu [`CHANGELOG.md`](CHANGELOG.md), cập nhật phiên bản hiện hành trong README/ROADMAP và release notes, đồng bộ version/PWA cache đúng quy trình. Không dồn lịch sử vào README/ROADMAP.
+- [FLOW-05] Mỗi release thêm mục ở đầu [`CHANGELOG.md`](CHANGELOG.md), cập nhật phiên bản hiện hành trong README/ROADMAP, thêm release notes trong `docs/releases/` khi là MINOR ([PWA-03]), đồng bộ version/PWA cache đúng quy trình. Không dồn lịch sử vào README/ROADMAP.
 - [FLOW-06] Không force-push, xóa dữ liệu, lộ secret hoặc thao tác phá hủy/khó đảo ngược. Cần owner phê duyệt cho thay đổi kiến trúc nền, cloud/chi phí, dữ liệu nhạy cảm, xóa dữ liệu.
 - [FLOW-07] Ủy quyền ([ADR-0001](docs/decisions/0001-v6-pilot-delegation.md)): agent chủ động quyết các chi tiết Auth/backup/retention/xóa account trong hợp đồng dữ liệu, không hỏi duyệt lại quyết định đã giao. Ngân sách tự động **0 USD**: không tự nâng gói, mua dịch vụ hay bật add-on trả phí. Ủy quyền không tạo ra credentials hay automation chưa cấu hình; báo đúng readiness.
 - [FLOW-08] Với "hãy tiếp tục", "sửa CI", "nâng cấp phiên bản": **thực sự sửa code/test/tài liệu qua PR** trong phạm vi phù hợp, không chỉ đề xuất, không xin xác nhận từng thay đổi nhỏ. Không hứa chạy nền/giám sát nếu chưa có automation. Nếu không có quyền, nêu rõ chỗ dừng.

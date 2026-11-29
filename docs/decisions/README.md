@@ -17,3 +17,4 @@ Quy ước:
 | [0005](0005-gate-guard.md) | Gate guard: cổng kiểm thử nằm ngoài tầm sửa của PR | active | 25/11/2026 |
 | [0006](0006-video-analysis.md) | Phân tích video động tác: route thứ 9, xử lý trên thiết bị | active | 27/11/2026 |
 | [0007](0007-video-analysis-store.md) | Kho số đo phân tích video: bảng và RPC riêng, ngoài log đồng bộ | active | 28/11/2026 |
+| [0008](0008-versioning-cadence.md) | Nhịp đánh phiên bản (MINOR chỉ cho tính năng người dùng thấy) và release notes ở docs/releases | active | 29/11/2026 |
