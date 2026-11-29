@@ -105,6 +105,9 @@ test("V5.38 without an account a result cannot be saved and nothing is sent or s
  expect(await page.evaluate(()=>JSON.stringify(Object.keys(localStorage).sort()))).toBe(before);
 });
 
+test.describe("script load race",()=>{
+ // page.route() cannot hold a script the service worker serves (WebKit, LL-013 follow-up), so block the worker.
+ test.use({serviceWorkers:"block"});
 test("a file picked before the analysis script has loaded is still handled",async({page})=>{
  // Hold the UI script so the page markup is visible while no listener exists yet (slow network on a phone).
  let release;const held=new Promise(r=>release=r);
@@ -117,4 +120,5 @@ test("a file picked before the analysis script has loaded is still handled",asyn
  release();await ensured;
  await expect(page.locator("#vaFileStatus")).toHaveText("Tệp này không phải video.");
  await expect(page.locator("#vaStage")).toBeHidden();
+});
 });

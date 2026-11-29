@@ -78,7 +78,7 @@ CI chính thức: [`.github/workflows/responsive.yml`](../.github/workflows/resp
 - tất cả asset `?v=` trong shell/service worker;
 - `sw.js` release cache name;
 - tests cache/version/upgrade và testMatch nếu có suite mới;
-- `README.md`, `ROADMAP.md` và release notes đúng nội dung triển khai.
+- `CHANGELOG.md` có mục mới ở đầu; `README.md`, `ROADMAP.md` (phiên bản hiện hành) và release notes đúng nội dung triển khai.
 
 **Release gate:**
 1. PR CI đúng SHA xanh và kiểm thử/đánh giá không còn blocker.
