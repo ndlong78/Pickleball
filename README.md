@@ -2,7 +2,7 @@
 
 PWA tiếng Việt cho người chơi Pickleball, phát triển theo lộ trình từ nhập môn đến trình độ 5.0. Điểm trong ứng dụng là đánh giá nội bộ, **không phải DUPR** hay xác nhận rating thi đấu.
 
-**Phiên bản hiện hành: V5.38.1** (29/11/2026, [release notes](RELEASE_V5.38.1.md)). Lịch sử đầy đủ các bản phát hành: [CHANGELOG.md](CHANGELOG.md). Kế hoạch 12/2026–05/2027: [docs/PLAN_2026-12_2027-05.md](docs/PLAN_2026-12_2027-05.md).
+**Phiên bản hiện hành: V5.39.0** (29/11/2026, [release notes](RELEASE_V5.39.0.md)). Phiên bản đang chạy trên máy: Dữ liệu → **Thông tin ứng dụng**. Lịch sử đầy đủ các bản phát hành: [CHANGELOG.md](CHANGELOG.md). Kế hoạch 12/2026–05/2027: [docs/PLAN_2026-12_2027-05.md](docs/PLAN_2026-12_2027-05.md).
 
 ## Địa chỉ
 - **Chính:** https://pickleup-staging.home-309.workers.dev/ (Cloudflare Workers Static Assets, tự deploy khi merge vào `main`). Có tài khoản (đăng nhập bằng mã email); dữ liệu của người đã đăng nhập lưu trên cloud.

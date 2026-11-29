@@ -37,11 +37,11 @@ Thứ tự A1 → A2 → C → B → D: chỉ chặn lưu của khách (B) sau k
 - [x] Supabase → Authentication: bật cho phép đăng ký (owner báo 19/11/2026); SMTP riêng đã cấu hình (owner báo 15/11).
 - [x] Owner xác nhận đăng ký mới chạy được (21/11/2026).
 - [ ] Đặt Rate Limits theo [ACCOUNT_OPERATIONS §1](ACCOUNT_OPERATIONS.md); **không** bật CAPTCHA khi ứng dụng chưa gửi `captchaToken`.
-- [ ] Cài SQL `supabase/manual/staging_upgrade_20261121000100.sql` (xóa tài khoản) — [ACCOUNT_OPERATIONS §2](ACCOUNT_OPERATIONS.md).
-- [ ] Cấu hình sao lưu (khóa age, secrets, `BACKUP_ENABLED`) và chạy thử — [ACCOUNT_OPERATIONS §3](ACCOUNT_OPERATIONS.md).
-- [ ] Xác nhận 9 migrations đã áp dụng (owner đã báo migration 8 và 9).
-- [ ] Sao lưu: gói Free không có khôi phục theo thời điểm. V5.36.0 có workflow sao lưu mã hóa hằng ngày; còn chờ owner cấu hình và diễn tập khôi phục trên project thử.
-- [ ] Thử thật trên thiết bị sau từng bước (đăng nhập, lưu, đồng bộ, offline, đổi tài khoản).
+- [x] Cài SQL `supabase/manual/staging_upgrade_20261121000100.sql` (xóa tài khoản) — [ACCOUNT_OPERATIONS §2](ACCOUNT_OPERATIONS.md). Chứng cứ gián tiếp: gói video 20261128000100 chỉ chạy khi DB có đúng 10 migration tới 20261121000100, và owner nhận `INSTALLED | 20261128000100` ngày 29/11/2026.
+- [x] Cấu hình sao lưu (khóa age, secrets, `BACKUP_ENABLED`) và chạy thử — [ACCOUNT_OPERATIONS §3](ACCOUNT_OPERATIONS.md): run 45926728644 ngày 27/11/2026, `backup ok … app_tables=18`.
+- [x] Xác nhận migrations đã áp dụng: đủ 11 tới 20261128000100 (cùng chứng cứ preflight gói video, 29/11/2026).
+- [ ] Sao lưu: gói Free không có khôi phục theo thời điểm. Sao lưu mã hóa hằng ngày đã chạy; **còn** diễn tập khôi phục trên project thử (G2 của [kế hoạch](PLAN_2026-12_2027-05.md), [ACCOUNT_OPERATIONS §3](ACCOUNT_OPERATIONS.md)).
+- [ ] Thử thật trên thiết bị sau từng bước (đăng nhập, lưu, đồng bộ, offline, đổi tài khoản): theo [DEVICE_QA_CHECKLIST](DEVICE_QA_CHECKLIST.md) (G2).
 - [ ] Lát 2d (khôi phục) vẫn chưa đạt: lần thử đầu báo "Chưa nhận diện được định dạng"; cần tên tệp hoặc kết quả lệnh kiểm tra.
 
 ## 6. Chưa kiểm chứng
