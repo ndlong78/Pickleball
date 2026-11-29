@@ -233,3 +233,9 @@ html.pickleup-routing .hero[data-page-current]+main .page-header{margin-top:18px
 #academyDetail .lesson-video-play{position:absolute;inset:0;width:100%;border:0;background:#10292a;color:#f4fbef;font-size:17px;font-weight:800;cursor:pointer;padding:16px}
 #academyDetail .lesson-video-play:focus-visible{outline:3px solid #b8ef49;outline-offset:-6px}
 #academyDetail .lesson-video .sub{margin:6px 0 0}
+/* V5.39 — Settings "Thông tin ứng dụng" (device QA reports). */
+.app-info-list{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:4px 12px;margin:10px 0}
+.app-info-list dt{font-weight:600}
+.app-info-list dd{margin:0;overflow-wrap:anywhere}
+#appInfoCopy{min-height:44px}
+@media(max-width:549px){.app-info-list{grid-template-columns:minmax(0,1fr)}.app-info-list dd{margin-bottom:6px}}
