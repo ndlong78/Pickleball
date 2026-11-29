@@ -109,3 +109,11 @@ Mẫu bắt buộc (`tests/agent-harness.test.js` kiểm tra đủ các trườn
 - **Kiểm chứng:** chưa có test tự động (cần engine thật). Tái hiện và kiểm tra bản sửa bằng engine thật trong Chromium headless (V5.37.1, release notes).
 - **Nguồn:** `RELEASE_V5.37.1.md`, `modules/video-analysis-ui.js`.
 - **Trạng thái:** active
+
+## LL-013: Markup trang lazy hiện trước khi script gắn listener; thao tác trong khoảng đó bị mất
+- **Triệu chứng:** sau merge V5.38.0, CI `main` run 46210348611 báo 1 flaky: WebKit `video-analysis.spec.cjs` "non-video files are rejected…", `#vaFileStatus` rỗng sau khi `setInputFiles` ngay sau `goto`. PR #84 cùng mã thì pass.
+- **Nguyên nhân gốc:** page-loader chèn fragment `pages/video.html` rồi mới nạp script theo thứ tự. V5.38.0 thêm 5 tệp Auth trước `video-analysis-ui.js`, khoảng hở giữa lúc ô chọn tệp hiện ra và lúc gắn listener `change` dài hơn. Tệp chọn trong khoảng đó phát `change` khi chưa có ai nghe, nên lựa chọn bị bỏ qua im lặng. Người dùng mạng chậm gặp đúng lỗi này ("nút upload không phản ứng"), không chỉ test.
+- **Phòng ngừa:** script UI của trang lazy phải xử lý trạng thái đã có sẵn khi khởi tạo (ô tệp đã có `files`, giá trị đã nhập), không chỉ sự kiện về sau. Khi thêm script vào trước module UI của một route, xem lại tương tác nào có thể xảy ra trước khi nó chạy. Không sửa bằng retry/timeout hay chỉ thêm `ensure` trong test.
+- **Kiểm chứng:** `tests/video-analysis.spec.cjs` "a file picked before the analysis script has loaded…" giữ `video-analysis-ui.js` bằng `page.route`, chọn tệp trước khi script chạy; fail chắc chắn khi bỏ bản sửa, pass khi có.
+- **Nguồn:** run 46210348611 (commit `5347553`), bản sửa V5.38.1.
+- **Trạng thái:** active

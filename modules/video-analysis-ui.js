@@ -286,6 +286,9 @@ function init(){
  const app=core.inAppBrowser(navigator.userAgent);
  if(app)text($("vaFileStatus"),"Bạn đang mở trang trong trình duyệt của "+app+", nơi thường không cho chọn video. Hãy mở bằng Safari hoặc Chrome (menu ⋯ → Mở bằng trình duyệt).");
  if(!simdSupported())text($("vaEngineStatus"),"Trình duyệt này chưa hỗ trợ WebAssembly SIMD (cần Safari 16.4+, Chrome/Edge 91+ hoặc Firefox 89+).");
+ // The page markup is shown before this script runs (it loads after the Auth files). A file picked in that window
+ // fired "change" before any listener existed; handle it now instead of silently ignoring the choice.
+ for(const id of ["vaFile","vaCapture"]){const input=$(id);if(input&&input.files&&input.files.length){onFile({target:input});break}}
 }
 root.PICKLEUP_VIDEO_UI=Object.freeze({ENGINE,LIMITS,loadEngine,isReady:()=>!!state.engine});
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
