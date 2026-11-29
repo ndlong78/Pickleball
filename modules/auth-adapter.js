@@ -74,6 +74,8 @@ function createAuthAdapter(client,{rpcTransport,allowSignup=true}={}){
  function syncRpc(owner,method,args){return ['prepare_sync','apply_sync_operation','pull_changes'].includes(method)?privateRpc(owner,method,args):Promise.resolve({status:"invalid"})}
  function planRpc(owner,method,args){return ['prepare_sync','apply_plan_operation','pull_changes'].includes(method)?privateRpc(owner,method,args):Promise.resolve({status:"invalid"})}
  function eventRpc(owner,method,args){return ['prepare_sync','apply_event_operation','pull_changes'].includes(method)?privateRpc(owner,method,args):Promise.resolve({status:"invalid"})}
+ // V5.38 video analysis store (ADR-0007): summaries only, separate from the sync log.
+ function videoRpc(owner,method,args){return ['record_video_analysis','list_video_analyses','delete_video_analysis'].includes(method)?privateRpc(owner,method,args):Promise.resolve({status:"invalid"})}
  function message(error){
   if(!error)return null;
   if(error.status===429||error.code==="over_email_send_rate_limit")return "Gửi quá nhiều mã. Vui lòng chờ rồi thử lại.";
@@ -82,7 +84,7 @@ function createAuthAdapter(client,{rpcTransport,allowSignup=true}={}){
   if(error.code==="otp_disabled"||/signups not allowed/i.test(String(error.message||"")))return allowSignup?"Email này chưa có tài khoản. Tích “Đăng ký tài khoản mới nếu chưa có” rồi gửi lại mã.":"Email này chưa có tài khoản được cấp.";
   return "Không thực hiện được. Kiểm tra kết nối hoặc thử lại sau.";
  }
- return {getGeneration:()=>generation,ready,requestOtp,verify,logout,privateRead,deleteAccount,importRpc,syncRpc,eventRpc,planRpc,subscribe(fn){listeners.add(fn);fn({...state});return ()=>listeners.delete(fn)},destroy(){stopped=true;clearInterval(expiryTimer);invalidate();subscription.unsubscribe();listeners.clear()}};
+ return {getGeneration:()=>generation,ready,requestOtp,verify,logout,privateRead,deleteAccount,importRpc,syncRpc,eventRpc,planRpc,videoRpc,subscribe(fn){listeners.add(fn);fn({...state});return ()=>listeners.delete(fn)},destroy(){stopped=true;clearInterval(expiryTimer);invalidate();subscription.unsubscribe();listeners.clear()}};
 }
 async function connect(config){
  if(!config?.enabled||!root.PickleUpAuthOrigin?.allowed(root.location,config.url))throw Error("Auth origin disabled");

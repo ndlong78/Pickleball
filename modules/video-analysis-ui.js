@@ -1,4 +1,4 @@
-/* PickleUp V5.37 — video movement analysis UI (ADR-0006, AGENTS [PROD-11]).
+/* PickleUp V5.37/5.38 — video movement analysis UI (ADR-0006, AGENTS [PROD-11]).
  * The video never leaves the device and is never stored. Nothing here writes Web Storage, IDB or Cache Storage.
  * MediaPipe JS is self-hosted in vendor/mediapipe; the WASM binary and the model are downloaded
  * only after the user asks, and only used when their SHA-256 matches the pinned value. */
@@ -9,6 +9,8 @@ const build=root.PICKLEUP_BUILD||"";
 const asset=file=>"./"+file+(build?"?v="+encodeURIComponent(build):"");
 const ENGINE=Object.freeze({
  version:"@mediapipe/tasks-vision 1.2.3",
+ // ASCII engine id stored with a saved summary (V5.38, ADR-0007); must match version and model name.
+ id:"mediapipe-1.2.3-pose_landmarker_lite",
  bundle:"vendor/mediapipe/vision_bundle.js",
  loader:"vendor/mediapipe/vision_wasm_internal.js",
  wasm:{url:"https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.2.3/wasm/vision_wasm_internal.wasm",sha256:"IlvAbA9Rqc8x/qDp4LAkPp4B+17zMswaf6Zlbb39qr8=",bytes:14665716,type:"application/wasm"},
@@ -86,7 +88,10 @@ async function loadEngine(){
 
 function updateRunButton(){const run=$("vaRun");if(run)run.disabled=!(state.engine&&state.file&&!state.running)}
 
-function resetResult(){for(const id of ["vaResult","vaDiagnostics"]){const el=$(id);if(el)el.hidden=true}text($("vaCopyStatus"),"")}
+// Hand the summary (never frames or landmarks) to the save-to-account UI; null withdraws the previous one.
+function publish(payload){document.dispatchEvent(new CustomEvent("pickleup:video-result",{detail:{payload}}))}
+
+function resetResult(){for(const id of ["vaResult","vaDiagnostics"]){const el=$(id);if(el)el.hidden=true}text($("vaCopyStatus"),"");publish(null)}
 
 function releaseVideo(){if(state.videoUrl){URL.revokeObjectURL(state.videoUrl);state.videoUrl=null}}
 
@@ -243,6 +248,9 @@ async function run(){
   const size={width:video.videoWidth,height:video.videoHeight};
   const result=core.analyzeReadyPosition(frames,size);
   renderResult(result);
+  // Only a usable result is offered for saving; an insufficient clip just asks to re-record.
+  let payload=null;try{payload=result.status==="ok"?core.toRecord(result,{engine:ENGINE.id,occurredAt:new Date()}):null}catch(_){payload=null}
+  publish(payload);
   const pick=core.representativeFrame(frames,size,result);
   if(pick>=0){
    video.currentTime=stamps[pick];await waitFor(video,"seeked",5000).catch(()=>{});

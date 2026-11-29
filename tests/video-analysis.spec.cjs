@@ -25,6 +25,8 @@ for(const screen of [
    await expect(page.locator("#vaLoad")).toBeEnabled();
    await expect(page.locator("#vaRun")).toBeDisabled();
    await expect(page.locator("#vaStage")).toBeHidden();
+   await expect(page.locator("#vaHistory")).toBeVisible();
+   await expect(page.locator("#vaHistoryStatus")).toHaveText("Bản này không có tài khoản nên số đo không được lưu. Kết quả chỉ hiện trên trang.");
    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
    for(const id of ["vaLoad","vaRun"]){const box=await page.locator("#"+id).boundingBox();expect(box.height).toBeGreaterThanOrEqual(44)}
    expect(remote).toEqual([]);
@@ -84,4 +86,21 @@ test("non-video files are rejected without creating a preview",async({page})=>{
  await expect(page.locator("#vaFileStatus")).toHaveText("Tệp này không phải video.");
  await expect(page.locator("#vaStage")).toBeHidden();
  await expect(page.locator("#vaRun")).toBeDisabled();
+});
+
+test("V5.38 without an account a result cannot be saved and nothing is sent or stored",async({page})=>{
+ const sent=[];page.on("request",r=>{if(r.method()!=="GET"||/supabase|\/rest\/v1\//.test(r.url()))sent.push(r.method()+" "+r.url())});
+ await page.goto("/?page=video");
+ await page.evaluate(()=>PICKLEUP_PAGE_LOADER.ensure("video"));
+ const before=await page.evaluate(()=>JSON.stringify(Object.keys(localStorage).sort()));
+ await expect(page.locator("#vaSave")).toBeHidden();
+ await page.evaluate(()=>{document.getElementById("vaResult").hidden=false;document.dispatchEvent(new CustomEvent("pickleup:video-result",{detail:{payload:{analysis_version:"ready-v1",skill:"position",status:"ok",frames_total:20,frames_valid:20,engine:"mediapipe-1.2.3-pose_landmarker_lite",occurred_at:new Date().toISOString()}}}))});
+ await expect(page.locator("#vaSave")).toBeVisible();
+ await expect(page.locator("#vaSaveBtn")).toBeDisabled();
+ await expect(page.locator("#vaSaveStatus")).toContainText("không có tài khoản");
+ expect((await page.locator("#vaSaveBtn").boundingBox()).height).toBeGreaterThanOrEqual(44);
+ await page.evaluate(()=>document.dispatchEvent(new CustomEvent("pickleup:video-result",{detail:{payload:null}})));
+ await expect(page.locator("#vaSave")).toBeHidden();
+ expect(sent).toEqual([]);
+ expect(await page.evaluate(()=>JSON.stringify(Object.keys(localStorage).sort()))).toBe(before);
 });

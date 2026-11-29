@@ -31,7 +31,7 @@ test("pinned remote binaries in the UI match the README and one package version"
 });
 
 test("the analysis UI never persists video or results to device storage",()=>{
- for(const file of ["modules/video-analysis-ui.js","modules/video-analysis-core.js"]){
+ for(const file of ["modules/video-analysis-ui.js","modules/video-analysis-core.js","modules/video-analysis-store.js","modules/video-analysis-store-ui.js"]){
   const src=read(file).toString("utf8");
   assert.doesNotMatch(src,/localStorage|sessionStorage|indexedDB|caches\.open/,file+" must not write device storage");
   assert.doesNotMatch(src,/\beval\s*\(|new Function\s*\(|innerHTML/,file+" must not evaluate or inject markup");
@@ -45,4 +45,25 @@ test("the page fragment carries the privacy and not-coach-validated notices",()=
  assert.match(html,/Video không rời thiết bị/);
  assert.match(html,/chưa được HLV kiểm chứng/);
  assert.doesNotMatch(html,/<script/i);
+});
+
+test("saving goes only through the three video RPCs, never a direct request, and carries the summary only",()=>{
+ for(const file of ["modules/video-analysis-store.js","modules/video-analysis-store-ui.js"]){
+  const src=read(file).toString("utf8");
+  assert.doesNotMatch(src,/\bfetch\s*\(|XMLHttpRequest|sendBeacon|FormData|\.rpc\(|syncRpc|eventRpc|planRpc|importRpc|createObjectURL/,file);
+ }
+ const store=read("modules/video-analysis-store.js").toString("utf8");
+ assert.deepEqual([...new Set([...store.matchAll(/call\("([a-z_]+)"/g)].map(m=>m[1]))].sort(),["delete_video_analysis","list_video_analyses","record_video_analysis"]);
+ // The UI hands over core.toRecord output only; frames stay inside run().
+ assert.match(ui,/publish\(payload\)/);
+ assert.match(ui,/core\.toRecord\(result,\{engine:ENGINE\.id/);
+ const id=ui.match(/id:"([^"]+)"/)[1],version=ui.match(/version:"@mediapipe\/tasks-vision (\d+\.\d+\.\d+)"/)[1],model=ui.match(/name:"([a-z_]+)"\}/)[1];
+ assert.equal(id,"mediapipe-"+version+"-"+model,"engine id must name the pinned version and model");
+});
+
+test("the video page tells the user what is saved and that video never is",()=>{
+ const html=read("pages/video.html").toString("utf8");
+ assert.match(html,/id="vaSaveBtn"/);
+ assert.match(html,/video không bao giờ được tải lên/);
+ assert.match(html,/không phải điểm kiểm tra, DUPR hay xác nhận buổi tập/);
 });

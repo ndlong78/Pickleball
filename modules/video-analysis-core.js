@@ -149,7 +149,28 @@ function inAppBrowser(ua){
  return /; wv\)/.test(s)?"WebView":null;
 }
 
-const api=Object.freeze({VERSION,DISCLAIMER,THRESHOLDS:T,LANDMARKS:L,angle,median,viewOf,frameQuality,frameMetrics,analyzeReadyPosition,representativeFrame,isVideoFile,inAppBrowser});
+/* V5.38 — summary saved to the account (ADR-0007). Only these fields leave the device; never frames or landmarks.
+ * Ranges mirror the CHECKs of public.video_analyses so the server never sees an out-of-range value. */
+const FINDING_IDS=Object.freeze(["knee_straight","knee_soft","knee_deep","hip_upright","stance_narrow","stance_wide","hands_low"]);
+const FINDING_TITLES=Object.freeze({knee_straight:"Gối gần như thẳng",knee_soft:"Có thể hạ thấp thêm một chút",knee_deep:"Gối gập rất sâu",hip_upright:"Thân trên đứng thẳng",stance_narrow:"Hai chân hẹp hơn vai",stance_wide:"Hai chân mở rất rộng",hands_low:"Tay cầm vợt thấp"});
+const VIEWS=["side","front","oblique","unknown"],ENGINE_ID=/^[A-Za-z0-9@./:+_ -]{1,64}$/;
+function bounded(v,lo,hi,d){if(!finite(v))return null;const r=round(v,d);return r>=lo&&r<=hi?r:null}
+/** Server payload for record_video_analysis. Throws on anything the server would refuse. */
+function toRecord(result,{engine,occurredAt}={}){
+ if(!result||!["ok","insufficient"].includes(result.status)||!/^[a-z][a-z0-9]{0,15}-v[1-9][0-9]{0,3}$/.test(String(result.version||""))||result.skill!=="position")throw Error("invalid_result");
+ if(typeof engine!=="string"||!ENGINE_ID.test(engine))throw Error("invalid_engine");
+ const at=new Date(occurredAt);if(!Number.isFinite(at.getTime())||at.getTime()<Date.UTC(2026,0,1))throw Error("invalid_time");
+ const total=result.frames&&result.frames.total,valid=result.frames&&result.frames.valid;
+ if(!Number.isInteger(total)||!Number.isInteger(valid)||valid<0||valid>total||total>1000)throw Error("invalid_frames");
+ const base={analysis_version:result.version,skill:result.skill,status:result.status,frames_total:total,frames_valid:valid,engine,occurred_at:at.toISOString()};
+ if(result.status!=="ok")return base;
+ const m=result.metrics||{},ids=[];
+ for(const f of result.findings||[])if(FINDING_IDS.includes(f&&f.id)&&!ids.includes(f.id))ids.push(f.id);
+ return {...base,view_kind:VIEWS.includes(m.view)?m.view:"unknown",knee_angle:bounded(m.kneeAngle,0,180,1),hip_angle:bounded(m.hipAngle,0,180,1),
+  stance_ratio:bounded(m.stanceRatio,0,20,2),hand_height:bounded(m.handHeight,-10,10,2),finding_primary:ids[0]||null,finding_secondary:ids[1]||null};
+}
+
+const api=Object.freeze({VERSION,DISCLAIMER,THRESHOLDS:T,LANDMARKS:L,FINDING_IDS,FINDING_TITLES,angle,median,viewOf,frameQuality,frameMetrics,analyzeReadyPosition,representativeFrame,isVideoFile,inAppBrowser,toRecord});
 root.PICKLEUP_VIDEO_CORE=api;
 if(typeof module!=="undefined"&&module.exports)module.exports=api;
 })(typeof window==="undefined"?globalThis:window);

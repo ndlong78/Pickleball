@@ -12,7 +12,7 @@
 .va-files{display:grid;gap:10px}
 .va-file{display:flex;flex-direction:column;gap:6px;min-height:44px;width:100%;min-width:0}
 .va-file input{display:block;width:100%;min-width:0;max-width:100%}
-.va-stage[hidden],.va-result[hidden],.va-diagnostics[hidden],.va-step progress[hidden]{display:none}
+.va-stage[hidden],.va-result[hidden],.va-diagnostics[hidden],.va-save[hidden],.va-step progress[hidden]{display:none}
 .va-stage{display:grid;gap:12px;margin-top:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}
 .va-stage video,.va-stage canvas{width:100%;height:auto;max-height:60vh;border-radius:12px;background:#0b1220;object-fit:contain}
 .va-result{margin-top:16px}
@@ -26,3 +26,12 @@
 .va-diagnostics dl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:4px 12px;margin:10px 0}
 .va-diagnostics dt{font-weight:600}
 .va-diagnostics dd{margin:0;overflow-wrap:anywhere}
+/* V5.38 — save to account and saved history (ADR-0007). */
+.va-save{margin-top:12px}
+.va-save button{min-height:44px;max-width:100%}
+.va-history{margin-top:16px}
+.va-history h3{margin-top:0}
+.va-history-list{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:8px}
+.va-history-list li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:10px 0;border-top:1px solid rgba(148,163,184,.35);overflow-wrap:anywhere}
+.va-history-list li>button{grid-column:2;grid-row:1/span 3;align-self:center;min-height:44px;min-width:44px}
+.va-history-list li>:not(button){grid-column:1}
