@@ -74,6 +74,7 @@ CI chính thức: [`.github/workflows/responsive.yml`](../.github/workflows/resp
 Áp dụng Semantic Versioning **theo tinh thần tương thích**: PATCH cho sửa lỗi/chi tiết tương thích và việc nội bộ/staging sau cờ, MINOR chỉ cho tính năng **người dùng thấy** ([PWA-03], [ADR-0008](decisions/0008-versioning-cadence.md)); MAJOR cho thay đổi hợp đồng lớn hoặc mốc sản phẩm được quyết định có chủ đích. **Không coi MAJOR là lý do cho phép phá vỡ dữ liệu**, cũng không tự ép một mốc UX tương thích thành migration phá vỡ.
 
 **Khi release ứng dụng**, đồng bộ:
+Dùng `npm run bump -- patch --summary "…"` (hoặc `minor`; MAJOR chỉ qua `--to`) để sửa đồng loạt các vị trí dưới đây, thêm mục CHANGELOG, cập nhật dòng phiên bản ở README và tạo khung release notes khi là MINOR. Script từ chối khi so với `origin/main` không có file chạy trên trình duyệt nào đổi ([PWA-03]); `--dry-run` để xem trước, `--check` để kiểm. ROADMAP vẫn cập nhật tay.
 - `package.json` `version`, `window.PICKLEUP_BUILD` trong `index.html`;
 - tất cả asset `?v=` trong shell/service worker;
 - `sw.js` release cache name;

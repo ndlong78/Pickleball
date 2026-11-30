@@ -65,7 +65,7 @@ Production: https://pickleup-staging.home-309.workers.dev/ (Cloudflare Workers, 
 
 ## PWA — PWA và hiệu năng
 
-- [PWA-01] Khi release ứng dụng: đồng bộ `package.json`, `PICKLEUP_BUILD`, mọi `?v=`, cache trong `sw.js`; test update/offline/return-online; không xóa `localStorage`. Thay đổi chỉ tài liệu/test không bump version.
+- [PWA-01] Khi release ứng dụng: đồng bộ `package.json`, `PICKLEUP_BUILD`, mọi `?v=`, cache trong `sw.js` bằng `npm run bump -- patch|minor --summary "…"` (không sửa tay; `npm run bump -- --check` để kiểm); test update/offline/return-online; không xóa `localStorage`. Thay đổi chỉ tài liệu/test không bump version.
 - [PWA-02] Chỉ tuyên bố nhanh hơn khi có số đo trước/sau cùng điều kiện.
 - [PWA-03] Nhịp phiên bản ([ADR-0008](docs/decisions/0008-versioning-cadence.md)): **MINOR** chỉ khi người dùng thấy tính năng mới hoặc hành vi thay đổi đáng kể; sửa lỗi, cải tiến nhỏ, việc nội bộ/staging sau cờ là **PATCH**; chỉ tài liệu/test/CI thì không bump. Không nâng MINOR chỉ vì PR chạm file app. Release notes riêng `docs/releases/RELEASE_VX.Y.0.md` chỉ cho MINOR; PATCH ghi trong `CHANGELOG.md`.
 
