@@ -18,7 +18,7 @@ Mẫu bắt buộc (`tests/agent-harness.test.js` kiểm tra đủ các trườn
 - **Triệu chứng:** người dùng có thể nhận asset cũ từ service worker sau khi release; test offline kiểm cache tên cũ.
 - **Nguyên nhân gốc:** version nằm ở nhiều nơi (`package.json`, `PICKLEUP_BUILD`, mọi `?v=`, tên cache trong `sw.js`, assertion trong test PWA) và được sửa tay.
 - **Phòng ngừa:** khi bump version, sửa đủ mọi vị trí trong cùng commit; thay đổi chỉ tài liệu/test thì không bump.
-- **Kiểm chứng:** `tests/release-consistency.test.js`, `tests/stable-pwa-cache.test.js`, `tests/v38-pwa-upgrade.spec.cjs`.
+- **Kiểm chứng:** `tests/release-consistency.test.js`, `tests/stable-pwa-cache.test.js`, `tests/v38-pwa-upgrade.spec.cjs`. Từ 30/11/2026: `scripts/bump-version.cjs` sửa đồng loạt theo danh sách file cố định; `tests/bump-version.test.js` chạy `check()` trên repo ở mọi PR.
 - **Nguồn:** `docs/RELEASE_CHECKLIST.md` §5.
 - **Trạng thái:** active
 
