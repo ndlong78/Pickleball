@@ -38,7 +38,42 @@ function findings(row){
  return row.status!=="ok"?"":ids.length?ids.map(id=>core.FINDING_TITLES[id]||id).join("; "):"Không thấy điểm cần chỉnh rõ rệt";
 }
 
+const SVG="http://www.w3.org/2000/svg";
+const svgEl=(name,attrs)=>{const el=document.createElementNS(SVG,name);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,String(v));return el};
+// Angles to 0.1°, ratios (stance, hand height) to 0.01 as stored.
+const fmt=(v,unit)=>(unit==="°"?Math.round(v*10)/10:Math.round(v*100)/100)+unit;
+/* V5.40 (plan G3): small line chart per metric, in save order, with the suggested range shaded. */
+function chart(m){
+ const W=300,H=72,P=8,values=m.points.map(p=>p.v),bandLo=m.band[0],bandHi=m.band[1];
+ let lo=Math.min(...values,bandLo??Infinity),hi=Math.max(...values,bandHi??-Infinity);
+ if(!Number.isFinite(lo))lo=Math.min(...values);if(!Number.isFinite(hi))hi=Math.max(...values);
+ if(hi-lo<1e-6){lo-=1;hi+=1}
+ const pad=(hi-lo)*0.1;lo-=pad;hi+=pad;
+ const x=i=>P+(values.length===1?0:i*(W-2*P)/(values.length-1)),y=v=>H-P-(v-lo)*(H-2*P)/(hi-lo);
+ const svg=svgEl("svg",{viewBox:"0 0 "+W+" "+H,class:"va-trend-svg",role:"img","aria-label":m.label+": "+values.map(v=>fmt(v,m.unit)).join(", ")});
+ const top=y(Math.min(hi,bandHi??hi)),bottom=y(Math.max(lo,bandLo??lo));
+ svg.append(svgEl("rect",{x:P,y:top,width:W-2*P,height:Math.max(0,bottom-top),class:"va-trend-band"}));
+ svg.append(svgEl("polyline",{points:values.map((v,i)=>x(i).toFixed(1)+","+y(v).toFixed(1)).join(" "),class:"va-trend-line"}));
+ values.forEach((v,i)=>svg.append(svgEl("circle",{cx:x(i).toFixed(1),cy:y(v).toFixed(1),r:3,class:"va-trend-dot"})));
+ const fig=document.createElement("figure"),cap=document.createElement("figcaption");
+ fig.className="va-trend-figure";
+ const range=bandLo!=null&&bandHi!=null?"gợi ý "+bandLo+"–"+bandHi+m.unit:bandLo!=null?"gợi ý từ "+bandLo+m.unit:"gợi ý dưới "+bandHi+m.unit;
+ cap.textContent=m.label+": "+fmt(m.first,m.unit)+" → "+fmt(m.last,m.unit)+" qua "+values.length+" lần ("+range+", vùng tô)";
+ fig.append(cap,svg);return fig;
+}
+const VIEW_NAME={side:"nghiêng",front:"chính diện",oblique:"chéo",unknown:"không rõ"};
+function paintTrend(s){
+ const box=$("vaTrend"),charts=$("vaTrendCharts");if(!box||!charts)return;
+ charts.replaceChildren();
+ const t=s.mode==="account"&&s.listed?core.trendSeries(s.rows):null;
+ if(!t||!t.metrics.length){box.hidden=true;return}
+ for(const m of t.metrics)charts.append(chart(m));
+ text($("vaTrendNote"),"So "+t.count+" lần quay "+(VIEW_NAME[t.view]||t.view)+", cùng phiên bản phân tích "+t.version+(t.excluded?"; "+t.excluded+" lần khác góc quay hoặc phiên bản không đưa vào":"")+". Thứ tự theo lần lưu. Gợi ý tham khảo, chưa được HLV kiểm chứng; không phải điểm kiểm tra hay DUPR.");
+ box.hidden=false;
+}
+
 function paint(s){
+ paintTrend(s);
  const save=$("vaSave"),button=$("vaSaveBtn"),status=$("vaSaveStatus"),list=$("vaHistoryList"),hint=$("vaHistoryStatus");
  if(!save||!list)return;
  save.hidden=!s.pending;

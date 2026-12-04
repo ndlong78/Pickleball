@@ -1,4 +1,4 @@
-<!-- PickleUp V5.38 · video · static trusted page markup (ADR-0006) -->
+<!-- PickleUp V5.40 · video · static trusted page markup (ADR-0006) -->
 <section class="section" id="videoAnalysis" data-pickleup-page="video">
 <div class="sectionHead"><div><div class="kicker">Thử nghiệm · Phân tích động tác</div><h2>Phân tích tư thế chuẩn bị</h2><p class="sub">Quay 3–10 giây đứng ở tư thế chuẩn bị (có thể nhún nhẹ). Ứng dụng nhận diện khung xương ngay trên máy và đưa tối đa hai gợi ý chỉnh sửa.</p></div></div>
 <div class="va-notices">
@@ -53,6 +53,11 @@
  <h3 id="vaHistoryTitle">Số đo đã lưu</h3>
  <p class="sub">Chỉ lưu số đo, gợi ý và số khung hình vào tài khoản khi bạn bấm lưu; video không bao giờ được tải lên. Số đo này không phải điểm kiểm tra, DUPR hay xác nhận buổi tập.</p>
  <p class="sub" id="vaHistoryStatus" role="status"></p>
+ <div class="va-trend" id="vaTrend" hidden>
+  <h4>Xu hướng</h4>
+  <p class="sub" id="vaTrendNote"></p>
+  <div id="vaTrendCharts" class="va-trend-charts"></div>
+ </div>
  <ol id="vaHistoryList" class="va-history-list"></ol>
 </section>
 <details class="card va-diagnostics" id="vaDiagnostics" hidden>

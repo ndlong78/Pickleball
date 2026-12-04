@@ -210,3 +210,26 @@ test("finding ids and titles match the server allowlist and the findings the ana
  assert.ok(seen.size>=5,[...seen.keys()].join());
  for(const [id,title] of seen)assert.equal(core.FINDING_TITLES[id],title,id);
 });
+
+/* V5.40 — trend of saved measurements (plan G3). */
+const row=(t,o={})=>({id:t,occurred_at:"2026-12-0"+t+"T10:00:00Z",status:"ok",analysis_version:"ready-v1",view_kind:"side",knee_angle:170-t*5,hip_angle:160,stance_ratio:null,hand_height:0.2+t/10,...o});
+
+test("trend compares only rows with the newest row's view and analysis version, oldest first",()=>{
+ const rows=[row(4),row(3,{view_kind:"front",stance_ratio:1.1}),row(2,{analysis_version:"ready-v2"}),row(1),row(5,{status:"insufficient",knee_angle:null})];
+ const t=core.trendSeries(rows);
+ assert.equal(t.view,"side");assert.equal(t.version,"ready-v1");
+ assert.equal(t.count,2);assert.equal(t.excluded,2,"front and ready-v2 rows are left out; insufficient rows are not counted");
+ const knee=t.metrics.find(m=>m.key==="knee_angle");
+ assert.deepEqual(knee.points.map(p=>p.v),[165,150]);
+ assert.equal(knee.first,165);assert.equal(knee.last,150);assert.equal(knee.min,150);assert.equal(knee.max,165);
+ assert.deepEqual(knee.band,[130,150]);
+ assert.equal(t.metrics.some(m=>m.key==="stance_ratio"),false,"a metric needs two points");
+});
+
+test("trend is empty without at least one usable row and never mixes in malformed rows",()=>{
+ assert.equal(core.trendSeries([]),null);
+ assert.equal(core.trendSeries(null),null);
+ assert.equal(core.trendSeries([row(1,{status:"insufficient"})]),null);
+ const t=core.trendSeries([row(1),row(2,{occurred_at:"not a date"})]);
+ assert.equal(t.count,1);assert.deepEqual(t.metrics,[]);
+});
