@@ -12,7 +12,7 @@
 .va-files{display:grid;gap:10px}
 .va-file{display:flex;flex-direction:column;gap:6px;min-height:44px;width:100%;min-width:0}
 .va-file input{display:block;width:100%;min-width:0;max-width:100%}
-.va-stage[hidden],.va-result[hidden],.va-diagnostics[hidden],.va-save[hidden],.va-step progress[hidden]{display:none}
+.va-stage[hidden],.va-result[hidden],.va-diagnostics[hidden],.va-save[hidden],.va-trend[hidden],.va-step progress[hidden]{display:none}
 .va-stage{display:grid;gap:12px;margin-top:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}
 .va-stage video,.va-stage canvas{width:100%;height:auto;max-height:60vh;border-radius:12px;background:#0b1220;object-fit:contain}
 .va-result{margin-top:16px}
@@ -35,3 +35,13 @@
 .va-history-list li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:10px 0;border-top:1px solid rgba(148,163,184,.35);overflow-wrap:anywhere}
 .va-history-list li>button{grid-column:2;grid-row:1/span 3;align-self:center;min-height:44px;min-width:44px}
 .va-history-list li>:not(button){grid-column:1}
+/* V5.40 — trend of saved measurements (plan G3). */
+.va-trend{margin:10px 0 4px}
+.va-trend h4{margin:0 0 4px}
+.va-trend-charts{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
+.va-trend-figure{margin:0;min-width:0}
+.va-trend-figure figcaption{font-size:.9em;margin-bottom:4px;overflow-wrap:anywhere}
+.va-trend-svg{display:block;width:100%;height:auto;max-height:90px}
+.va-trend-band{fill:rgba(34,197,94,.15)}
+.va-trend-line{fill:none;stroke:currentColor;stroke-width:2}
+.va-trend-dot{fill:currentColor}

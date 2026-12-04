@@ -1,10 +1,12 @@
 name: Gate guard
 # Flags pull requests that weaken the evaluation gates (AGENTS.md [CI-03], [CI-06]).
-# pull_request_target runs this file and scripts/gate-guard*.cjs from the base branch, so a
-# pull request cannot change the guard that judges it. The job only reads the PR file list via
-# the API; it never checks out or executes code from the pull request.
+# ADR-0009: GitHub now restricts pull_request_target on public repositories by default, so this runs on
+# pull_request. The job checks out the BASE branch and runs scripts/gate-guard*.cjs from it, so a pull request
+# cannot change the checker that judges it. This workflow file itself comes from the pull request: changing it
+# shows in the diff and is flagged by the base checker ("chính bộ gate-guard"). The job only reads the PR file
+# list via the API; it never checks out or executes code from the pull request.
 on:
-  pull_request_target:
+  pull_request:
     branches: [main]
     types: [opened, synchronize, reopened, ready_for_review, labeled, unlabeled]
 permissions:

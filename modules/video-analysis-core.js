@@ -78,19 +78,20 @@ function frameMetrics(frame,aspect){
  };
 }
 
-function findingsFor(m){
+/** Findings for clip metrics. `t` defaults to the shipped thresholds; the calibration tool passes candidates. */
+function findingsFor(m,t=T){
  const out=[];
  if(finite(m.kneeAngle)){
-  if(m.kneeAngle>T.kneeStraight)out.push({id:"knee_straight",severity:3,title:"Gối gần như thẳng",detail:`Góc gối khoảng ${round(m.kneeAngle)}°. Hạ thấp trọng tâm, gập gối nhiều hơn (gợi ý khoảng 130–150°) để phản xạ và bước nhanh hơn.`,metric:"kneeAngle",value:round(m.kneeAngle),target:"130–150°"});
-  else if(m.kneeAngle>T.kneeSoft)out.push({id:"knee_soft",severity:1,title:"Có thể hạ thấp thêm một chút",detail:`Góc gối khoảng ${round(m.kneeAngle)}°. Gập gối thêm nhẹ giúp giữ thăng bằng khi đỡ bóng thấp.`,metric:"kneeAngle",value:round(m.kneeAngle),target:"130–150°"});
-  else if(m.kneeAngle<T.kneeDeep)out.push({id:"knee_deep",severity:2,title:"Gối gập rất sâu",detail:`Góc gối khoảng ${round(m.kneeAngle)}°. Tư thế quá thấp dễ mỏi đùi; nâng lên một chút nếu thấy nặng.`,metric:"kneeAngle",value:round(m.kneeAngle),target:"130–150°"});
+  if(m.kneeAngle>t.kneeStraight)out.push({id:"knee_straight",severity:3,title:"Gối gần như thẳng",detail:`Góc gối khoảng ${round(m.kneeAngle)}°. Hạ thấp trọng tâm, gập gối nhiều hơn (gợi ý khoảng 130–150°) để phản xạ và bước nhanh hơn.`,metric:"kneeAngle",value:round(m.kneeAngle),target:"130–150°"});
+  else if(m.kneeAngle>t.kneeSoft)out.push({id:"knee_soft",severity:1,title:"Có thể hạ thấp thêm một chút",detail:`Góc gối khoảng ${round(m.kneeAngle)}°. Gập gối thêm nhẹ giúp giữ thăng bằng khi đỡ bóng thấp.`,metric:"kneeAngle",value:round(m.kneeAngle),target:"130–150°"});
+  else if(m.kneeAngle<t.kneeDeep)out.push({id:"knee_deep",severity:2,title:"Gối gập rất sâu",detail:`Góc gối khoảng ${round(m.kneeAngle)}°. Tư thế quá thấp dễ mỏi đùi; nâng lên một chút nếu thấy nặng.`,metric:"kneeAngle",value:round(m.kneeAngle),target:"130–150°"});
  }
- if(finite(m.hipAngle)&&m.hipAngle>T.hipUpright)out.push({id:"hip_upright",severity:2,title:"Thân trên đứng thẳng",detail:`Góc hông khoảng ${round(m.hipAngle)}°. Hơi gập hông, ngả nhẹ người về trước để trọng tâm dồn lên mũi chân.`,metric:"hipAngle",value:round(m.hipAngle),target:"dưới 170°"});
+ if(finite(m.hipAngle)&&m.hipAngle>t.hipUpright)out.push({id:"hip_upright",severity:2,title:"Thân trên đứng thẳng",detail:`Góc hông khoảng ${round(m.hipAngle)}°. Hơi gập hông, ngả nhẹ người về trước để trọng tâm dồn lên mũi chân.`,metric:"hipAngle",value:round(m.hipAngle),target:"dưới 170°"});
  if(finite(m.stanceRatio)){
-  if(m.stanceRatio<T.stanceNarrow)out.push({id:"stance_narrow",severity:2,title:"Hai chân hẹp hơn vai",detail:`Khoảng cách hai chân bằng ${round(m.stanceRatio,1)} lần độ rộng vai. Mở rộng tới khoảng 1.2–1.8 lần để vững hơn.`,metric:"stanceRatio",value:round(m.stanceRatio,1),target:"1.2–1.8×"});
-  else if(m.stanceRatio>T.stanceWide)out.push({id:"stance_wide",severity:1,title:"Hai chân mở rất rộng",detail:`Khoảng cách hai chân bằng ${round(m.stanceRatio,1)} lần độ rộng vai. Thu hẹp một chút để bước sang hai bên nhanh hơn.`,metric:"stanceRatio",value:round(m.stanceRatio,1),target:"1.2–1.8×"});
+  if(m.stanceRatio<t.stanceNarrow)out.push({id:"stance_narrow",severity:2,title:"Hai chân hẹp hơn vai",detail:`Khoảng cách hai chân bằng ${round(m.stanceRatio,1)} lần độ rộng vai. Mở rộng tới khoảng 1.2–1.8 lần để vững hơn.`,metric:"stanceRatio",value:round(m.stanceRatio,1),target:"1.2–1.8×"});
+  else if(m.stanceRatio>t.stanceWide)out.push({id:"stance_wide",severity:1,title:"Hai chân mở rất rộng",detail:`Khoảng cách hai chân bằng ${round(m.stanceRatio,1)} lần độ rộng vai. Thu hẹp một chút để bước sang hai bên nhanh hơn.`,metric:"stanceRatio",value:round(m.stanceRatio,1),target:"1.2–1.8×"});
  }
- if(finite(m.handHeight)&&m.handHeight<T.handLow)out.push({id:"hands_low",severity:3,title:"Tay cầm vợt thấp",detail:"Tay cầm vợt đang ngang hoặc dưới hông. Đưa vợt lên trước bụng hoặc ngực để kịp phản xạ ở bếp (vợt lên).",metric:"handHeight",value:round(m.handHeight,2),target:"từ 0.3 trở lên (0 = hông, 1 = vai)"});
+ if(finite(m.handHeight)&&m.handHeight<t.handLow)out.push({id:"hands_low",severity:3,title:"Tay cầm vợt thấp",detail:"Tay cầm vợt đang ngang hoặc dưới hông. Đưa vợt lên trước bụng hoặc ngực để kịp phản xạ ở bếp (vợt lên).",metric:"handHeight",value:round(m.handHeight,2),target:"từ 0.3 trở lên (0 = hông, 1 = vai)"});
  return out.sort((a,b)=>b.severity-a.severity).slice(0,2);
 }
 
@@ -170,7 +171,31 @@ function toRecord(result,{engine,occurredAt}={}){
   stance_ratio:bounded(m.stanceRatio,0,20,2),hand_height:bounded(m.handHeight,-10,10,2),finding_primary:ids[0]||null,finding_secondary:ids[1]||null};
 }
 
-const api=Object.freeze({VERSION,DISCLAIMER,THRESHOLDS:T,LANDMARKS:L,FINDING_IDS,FINDING_TITLES,angle,median,viewOf,frameQuality,frameMetrics,analyzeReadyPosition,representativeFrame,isVideoFile,inAppBrowser,toRecord});
+/* V5.40 — trend of saved measurements (plan G3). Only rows comparable with the newest usable one: same analysis
+ * version and same camera view, so a front clip is never compared with a side clip (AGENTS [PROD-05] spirit). */
+const TREND_METRICS=Object.freeze([
+ {key:"knee_angle",label:"Góc gối",unit:"°",band:[130,150]},
+ {key:"hip_angle",label:"Góc hông",unit:"°",band:[null,170]},
+ {key:"stance_ratio",label:"Độ rộng chân / vai",unit:"×",band:[1.2,1.8]},
+ {key:"hand_height",label:"Độ cao tay cầm vợt",unit:"",band:[0.3,null]}
+]);
+function trendSeries(rows){
+ const ok=(Array.isArray(rows)?rows:[]).filter(r=>r&&r.status==="ok"&&typeof r.occurred_at==="string"&&Number.isFinite(Date.parse(r.occurred_at)));
+ if(!ok.length)return null;
+ const ref=ok.reduce((a,b)=>Date.parse(b.occurred_at)>Date.parse(a.occurred_at)?b:a);
+ const same=ok.filter(r=>r.view_kind===ref.view_kind&&r.analysis_version===ref.analysis_version)
+  .sort((a,b)=>Date.parse(a.occurred_at)-Date.parse(b.occurred_at));
+ const metrics=[];
+ for(const m of TREND_METRICS){
+  const points=same.filter(r=>finite(r[m.key])).map(r=>({t:r.occurred_at,v:r[m.key]}));
+  if(points.length<2)continue;
+  const values=points.map(p=>p.v);
+  metrics.push({...m,band:m.band.slice(),points,first:values[0],last:values[values.length-1],min:Math.min(...values),max:Math.max(...values)});
+ }
+ return {view:ref.view_kind,version:ref.analysis_version,count:same.length,excluded:ok.length-same.length,metrics};
+}
+
+const api=Object.freeze({VERSION,DISCLAIMER,THRESHOLDS:T,LANDMARKS:L,FINDING_IDS,FINDING_TITLES,angle,median,viewOf,frameQuality,frameMetrics,analyzeReadyPosition,representativeFrame,isVideoFile,inAppBrowser,toRecord,findingsFor,trendSeries,TREND_METRICS});
 root.PICKLEUP_VIDEO_CORE=api;
 if(typeof module!=="undefined"&&module.exports)module.exports=api;
 })(typeof window==="undefined"?globalThis:window);

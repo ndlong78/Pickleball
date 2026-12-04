@@ -122,3 +122,38 @@ test("a file picked before the analysis script has loaded is still handled",asyn
  await expect(page.locator("#vaStage")).toBeHidden();
 });
 });
+
+test.describe("V5.40 trend of saved measurements",()=>{
+ // A fake signed-in account: the real store/UI code runs; only the network RPC is replaced.
+ // addInitScript sends only the function source, so the rows travel as its argument.
+ const fakeAccount=rows=>{
+  const fake={ready:Promise.resolve(),subscribe(fn){fn({status:"authenticated",user:{id:"A"}});return ()=>{}},async videoRpc(o,m){return m==="list_video_analyses"?{status:"ok",rows:window.__rows}:{status:"deleted"}}};
+  window.__rows=rows;
+  Object.defineProperty(window,"PICKLEUP_AUTH_CONFIG",{value:{enabled:true},writable:false});
+  Object.defineProperty(window,"PickleUpAuth",{value:{getShared:async()=>fake},writable:false});
+ };
+ const mk=(d,o={})=>({id:"r"+d,occurred_at:"2026-12-0"+d+"T03:00:00Z",status:"ok",analysis_version:"ready-v1",view_kind:"side",knee_angle:170-d*5,hip_angle:172-d,stance_ratio:null,hand_height:0.1*d,finding_primary:null,finding_secondary:null,...o});
+ for(const width of [390,1180]){
+  test("charts only comparable rows at "+width,async({page})=>{
+   await page.setViewportSize({width,height:900});
+   await page.addInitScript(fakeAccount,[mk(4),mk(3),mk(2,{view_kind:"front",stance_ratio:1.4}),mk(1)]);
+   await page.goto("/?page=video");
+   await page.evaluate(()=>PICKLEUP_PAGE_LOADER.ensure("video"));
+   await expect(page.locator("#vaTrend")).toBeVisible();
+   await expect(page.locator("#vaTrendNote")).toContainText("So 3 lần quay nghiêng");
+   await expect(page.locator("#vaTrendNote")).toContainText("1 lần khác góc quay");
+   await expect(page.locator("#vaTrendNote")).toContainText("chưa được HLV kiểm chứng");
+   await expect(page.locator("#vaTrendCharts figure")).toHaveCount(3);
+   await expect(page.locator("#vaTrendCharts figcaption").first()).toHaveText("Góc gối: 165° → 150° qua 3 lần (gợi ý 130–150°, vùng tô)");
+   await expect(page.locator("#vaTrendCharts svg").first()).toHaveAttribute("aria-label","Góc gối: 165°, 155°, 150°");
+   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  });
+ }
+ test("no trend with fewer than two comparable rows or without an account",async({page})=>{
+  await page.addInitScript(fakeAccount,[mk(2),mk(1,{analysis_version:"ready-v2"})]);
+  await page.goto("/?page=video");
+  await page.evaluate(()=>PICKLEUP_PAGE_LOADER.ensure("video"));
+  await expect(page.locator("#vaHistoryList li")).toHaveCount(2);
+  await expect(page.locator("#vaTrend")).toBeHidden();
+ });
+});
