@@ -6,7 +6,9 @@ Bản mới nhất đứng đầu. Mỗi bản phát hành thêm một mục ở
 
 ## Các bản phát hành (V5.15 trở đi)
 
-**V5.40.0 — 04/12/2026 (đang PR):** Biểu đồ xu hướng số đo video đã lưu (chỉ so cùng góc quay và phiên bản phân tích) và công cụ đo đồng thuận ngưỡng với bộ clip có nhãn (G3) [Release notes](docs/releases/RELEASE_V5.40.0.md).
+**V5.40.1 — 04/12/2026 (đang PR):** Đạt WCAG 2.1 AA trên 9 trang ở 390/820/1180/1440 px theo axe-core: chữ phụ và màu nhấn đậm hơn (≥4,9:1), thanh tiến độ ở Tiến bộ là progressbar có giá trị; thêm test axe vào CI (G4)
+
+**V5.40.0 — 04/12/2026 (đã phát hành, #90):** Biểu đồ xu hướng số đo video đã lưu (chỉ so cùng góc quay và phiên bản phân tích) và công cụ đo đồng thuận ngưỡng với bộ clip có nhãn (G3) [Release notes](docs/releases/RELEASE_V5.40.0.md).
 
 **V5.39.0 — 29/11/2026 (đã phát hành, #87):** G2 của [kế hoạch](docs/PLAN_2026-12_2027-05.md): mục **Thông tin ứng dụng** trong Dữ liệu (phiên bản, bộ nhớ đệm PWA, đã cài hay trong trình duyệt, màn hình, mạng, dung lượng, đã đăng nhập hay chưa; nút sao chép), không chứa email, mã tài khoản hay dữ liệu tập. Kèm [checklist kiểm thử thiết bị thật](docs/DEVICE_QA_CHECKLIST.md). [G1 #86](docs/PLAN_2026-12_2027-05.md) (CHANGELOG, kế hoạch) đã merge trước đó, không đổi phiên bản. [Release notes](docs/releases/RELEASE_V5.39.0.md).
 

@@ -70,7 +70,7 @@ html.pickleup-routing .hero[data-page-current]+main .page-header{margin-top:18px
 .performance-item{min-width:0;border:1px solid #d9e7d1;background:#f1f8eb;border-radius:12px;padding:13px}
 .performance-item strong{display:block;font-size:13px;overflow-wrap:anywhere}
 .performance-item span{display:block;margin:6px 0;font-size:22px;font-weight:800;color:#254c35}
-.performance-item small{font-size:11px;color:#647a69;line-height:1.55}
+.performance-item small{font-size:11px;color:var(--muted);line-height:1.55}
 @media(max-width:1023px){.performance-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:549px){.performance-grid{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){.page-load-status:before{animation:none}}
