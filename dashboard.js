@@ -19,7 +19,9 @@ function draw(){
  const activeLevel=$("dbLevel")?.value||"all";
  const data=entries().filter(x=>activeLevel==="all"||x.s.level===activeLevel),total=activeLevel==="all"?sessions.length:sessions.filter(x=>x.level===activeLevel).length,count=data.length,mean=count?Math.round(data.reduce((n,x)=>n+x.r.score,0)/count*5):null;
  $("dbCompleted").textContent=count+"/"+total;$("dbAverage").textContent=mean===null?"—":mean+"%";
- $("dbProgress").style.width=(total?count/total*100:0)+"%";
+ const done=total?Math.round(count/total*100):0,bar=$("dbProgress");bar.style.width=(total?count/total*100:0)+"%";
+ // V5.40.1: a real progressbar (axe aria-prohibited-attr), its value matching the visible count.
+ const track=bar.parentElement;if(track){track.setAttribute("aria-valuenow",String(done));track.setAttribute("aria-valuetext",count+"/"+total+" giáo án")}
  const skills=$("dbSkills"),skillFragment=document.createDocumentFragment();
  const sums={};
  keys.forEach(k=>sums[k]=data.filter(x=>x.s.skill===k));
