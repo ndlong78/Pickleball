@@ -74,7 +74,8 @@ function prepare(file,tmp){
  if(/\.webm$/i.test(file))return file;
  const out=path.join(tmp,path.basename(file).replace(/\.[^.]+$/,"")+".webm");
  // Keep the clip as recorded except for the codec; the app downscales to 640 px wide itself.
- execFileSync("ffmpeg",["-v","error","-y","-i",file,"-an","-vf","scale='min(1280,iw)':-2","-c:v","libvpx-vp9","-b:v","0","-crf","30","-deadline","realtime","-cpu-used","8",out],{stdio:["ignore","ignore","pipe"]});
+ try{execFileSync("ffmpeg",["-v","error","-y","-i",file,"-an","-vf","scale='min(1280,iw)':-2","-c:v","libvpx-vp9","-b:v","0","-crf","30","-deadline","realtime","-cpu-used","8",out],{stdio:["ignore","ignore","pipe"]})}
+ catch(e){if(e.code==="ENOENT")throw new Error("cần ffmpeg để chuyển "+path.basename(file)+" sang WebM (cài ffmpeg, hoặc tự chuyển clip sang .webm VP9)");throw e}
  return out;
 }
 
