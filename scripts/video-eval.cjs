@@ -15,12 +15,13 @@ const evalCore=require("./video-eval-core.cjs");
 const root=path.resolve(__dirname,"..");
 
 function parseArgs(argv){
- const o={out:"video-eval-out",sweep:false,executable:process.env.PICKLEUP_CHROMIUM||null,engineCache:path.join(os.homedir(),".cache","pickleup-video-engine")};
+ const o={mode:"ready",out:"video-eval-out",sweep:false,executable:process.env.PICKLEUP_CHROMIUM||null,engineCache:path.join(os.homedir(),".cache","pickleup-video-engine")};
  for(let i=0;i<argv.length;i++){
   const a=argv[i];
   if(a==="--clips")o.clips=argv[++i];
   else if(a==="--out")o.out=argv[++i];
   else if(a==="--sweep")o.sweep=true;
+  else if(a==="--mode"){o.mode=argv[++i];if(!["ready","serve"].includes(o.mode))throw new Error("--mode is ready or serve")}
   else if(a==="--executable")o.executable=argv[++i];
   else if(a==="--engine-cache")o.engineCache=argv[++i];
   else throw new Error("unknown argument: "+a);
@@ -93,9 +94,38 @@ async function analyse(page,file){
  return {status:/Chưa đủ dữ liệu/.test(title)?"insufficient":"failed",reason:title};
 }
 
+/* G5 spike: dense sampling (30 fps by seeking) with the app's own, hash-checked engine; landmarks stay in this
+ * process and only the serve summary reaches the report. */
+const serveCore=require("./video-spike/serve-core.cjs");
+const SERVE_IDS=["serve_contact_high","serve_not_upward"];
+async function analyseServe(page,file){
+ await page.locator("#vaFile").setInputFiles(file);
+ const opened=await page.waitForFunction(()=>{const s=document.getElementById("vaFileStatus").textContent;return !document.getElementById("vaRun").disabled?"ready":/không|Không|quá|tối đa/.test(s)&&!/Đang mở/.test(s)?s:false},null,{timeout:60000}).then(h=>h.jsonValue());
+ if(opened!=="ready")return {status:"unreadable",reason:opened};
+ const sample=await page.evaluate(async()=>{
+  const engine=await window.PICKLEUP_VIDEO_UI.loadEngine(),v=document.getElementById("vaVideo");
+  const w=Math.min(640,v.videoWidth),h=Math.round(v.videoHeight*w/v.videoWidth),c=document.createElement("canvas");c.width=w;c.height=h;
+  const ctx=c.getContext("2d"),frames=[];
+  window.__serveTs=Math.max(window.__serveTs||0,1e9);
+  for(let t=0;t<v.duration;t+=1/30){
+   v.currentTime=Math.min(t,v.duration-0.001);
+   await new Promise(r=>v.addEventListener("seeked",r,{once:true}));
+   ctx.drawImage(v,0,0,w,h);
+   window.__serveTs+=34;
+   const r=engine.detectForVideo(c,window.__serveTs),lm=r&&r.landmarks&&r.landmarks[0];
+   frames.push({t,landmarks:lm?lm.map(p=>({x:p.x,y:p.y,visibility:p.visibility})):[]});
+  }
+  return {frames,size:{width:v.videoWidth,height:v.videoHeight}};
+ });
+ const r=serveCore.analyzeServe(sample.frames,sample.size);
+ if(r.status!=="ok")return {status:"insufficient",reason:r.reason,summary:r};
+ return {status:"ok",findings:r.findings.map(f=>f.id),summary:{...r,caveats:undefined}};
+}
+
 async function main(argv){
  const o=parseArgs(argv),dir=path.resolve(o.clips);
- const {rows,errors}=evalCore.parseLabels(fs.readFileSync(path.join(dir,"labels.csv"),"utf8"));
+ const ids=o.mode==="serve"?SERVE_IDS:require(path.join(root,"modules/video-analysis-core.js")).FINDING_IDS;
+ const {rows,errors}=evalCore.parseLabels(fs.readFileSync(path.join(dir,"labels.csv"),"utf8"),ids);
  if(errors.length)throw new Error("labels.csv:\n - "+errors.join("\n - "));
  if(!rows.length)throw new Error("labels.csv has no clips");
  for(const r of rows)if(!fs.existsSync(path.join(dir,r.file)))throw new Error("missing clip: "+r.file);
@@ -116,14 +146,15 @@ async function main(argv){
   engine=await page.evaluate(()=>window.PICKLEUP_VIDEO_UI.ENGINE.id);
   for(const [i,r] of rows.entries()){
    process.stdout.write("["+(i+1)+"/"+rows.length+"] "+r.file+" … ");
-   let res;try{res=await analyse(page,prepare(path.join(dir,r.file),tmp))}catch(e){res={status:"failed",reason:String(e.message).slice(0,200)}}
+   let res;try{const clip=prepare(path.join(dir,r.file),tmp);res=o.mode==="serve"?await analyseServe(page,clip):await analyse(page,clip)}catch(e){res={status:"failed",reason:String(e.message).slice(0,200)}}
    results.set(r.file,res);process.stdout.write(res.status+"\n");
   }
  }finally{await browser.close();server.close();fs.rmSync(tmp,{recursive:true,force:true})}
- const report={generatedAt:new Date().toISOString(),version:require(path.join(root,"modules/video-analysis-core.js")).VERSION,engine,
-  thresholds:require(path.join(root,"modules/video-analysis-core.js")).THRESHOLDS,compare:evalCore.compare(rows,results),
-  sweep:o.sweep?evalCore.sweep(rows,results):null,
-  clips:rows.map(r=>({file:r.file,status:results.get(r.file).status,reason:results.get(r.file).reason||null,record:results.get(r.file).record||null}))};
+ const vcore=require(path.join(root,"modules/video-analysis-core.js")),isServe=o.mode==="serve";
+ const report={generatedAt:new Date().toISOString(),mode:o.mode,version:isServe?serveCore.VERSION:vcore.VERSION,engine,
+  thresholds:isServe?serveCore.DEFAULTS:vcore.THRESHOLDS,compare:evalCore.compare(rows,results,vcore.THRESHOLDS,ids),
+  sweep:o.sweep&&!isServe?evalCore.sweep(rows,results):null,
+  clips:rows.map(r=>({file:r.file,status:results.get(r.file).status,reason:results.get(r.file).reason||null,record:results.get(r.file).record||results.get(r.file).summary||null}))};
  const out=path.resolve(o.out);fs.mkdirSync(out,{recursive:true});
  fs.writeFileSync(path.join(out,"report.json"),JSON.stringify(report,null,1));
  fs.writeFileSync(path.join(out,"report.md"),evalCore.markdown(report));
