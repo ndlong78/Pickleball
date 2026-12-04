@@ -1,6 +1,6 @@
 # ADR-0005 — Gate guard: cổng kiểm thử nằm ngoài tầm sửa của PR
 
-**Trạng thái:** active.
+**Trạng thái:** active; phần trigger `pull_request_target` superseded by [ADR-0009](0009-gate-guard-pull-request.md) (04/12/2026).
 **Ngày:** 25/11/2026.
 
 ## Bối cảnh

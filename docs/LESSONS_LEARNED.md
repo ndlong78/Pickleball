@@ -117,3 +117,12 @@ Mẫu bắt buộc (`tests/agent-harness.test.js` kiểm tra đủ các trườn
 - **Kiểm chứng:** `tests/video-analysis.spec.cjs` "a file picked before the analysis script has loaded…" giữ `video-analysis-ui.js` bằng `page.route`, chọn tệp trước khi script chạy; fail chắc chắn khi bỏ bản sửa, pass khi có.
 - **Nguồn:** run 46210348611 (commit `5347553`), bản sửa V5.38.1. Bổ sung: chính test này flaky trên WebKit ở PR #86 (run 46244222480): `page.route` không giữ được script do service worker phục vụ; test chặn worker (`serviceWorkers:"block"`), như test toàn vẹn engine.
 - **Trạng thái:** active
+
+## LL-014: Check bắt buộc biến mất do GitHub đổi chính sách mặc định, không do mã
+- **Triệu chứng:** PR #90 xanh backend/responsive/Workers nhưng `mergeable_state: blocked`; check `gate-guard` không xuất hiện. Run Gate guard 47347909950 và 47351725810 kết thúc `startup_failure`, 0 job, không chạy lại được (`This workflow run cannot be retried`).
+- **Nguyên nhân gốc:** GitHub mặc định chặn `pull_request_target` trên repo public. Annotation trên trang run nêu rõ; API run/jobs không trả lý do. Workflow không đổi từ lần xanh cuối (30/11).
+- **Phòng ngừa:** khi một check bắt buộc vắng mặt hoặc `startup_failure`, đọc annotation trên trang run (public) trước khi đoán là lỗi tạm thời; đẩy commit thật để thử lại chỉ một lần. Không gỡ check khỏi ruleset để cho qua. Workflow gác cổng dùng trigger phổ thông (`pull_request`) và chạy script từ base ([ADR-0009](decisions/0009-gate-guard-pull-request.md)).
+- **Kiểm chứng:** lần chạy gate-guard đầu tiên bằng `pull_request` trên PR #90 sau khi owner gắn `gates-change`.
+- **Nguồn:** PR #90, run 47347909950, 47351725810, ADR-0009.
+- **Trạng thái:** active
+
