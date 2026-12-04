@@ -107,3 +107,30 @@ test("V5.1 confirmed summary survives cached offline reload without new data key
   expect(await page.evaluate(()=>JSON.stringify(Object.entries(localStorage).sort()))).toBe(before);
  }finally{await context.setOffline(false)}
 });
+
+// V5.40.2 (plan G4): on the main host a signed-out visitor is told to sign in before anything else. The test host
+// has no Auth, so the main-host save gate is stood in for; the journey's own code decides what to show.
+for(const width of [390,1180]){
+ test("signed-out visitor on the main host sees sign-in first at "+width,async({page})=>{
+  await page.setViewportSize({width,height:900});
+  await page.addInitScript(()=>{
+   const gate={MESSAGE:"Cần đăng nhập để lưu.",allowed:()=>false,signedIn:()=>false,cloudOnly:()=>true,require(){throw Object.assign(new Error(this.MESSAGE),{code:"sign_in_required"})}};
+   Object.defineProperty(window,"PickleUpGuestWrites",{value:gate,writable:false});
+  });
+  await page.goto("/?page=journey");
+  await page.evaluate(()=>PICKLEUP_PAGE_LOADER.ensure("journey"));
+  await expect(page.locator("#jNext")).toContainText("Đăng nhập để lưu");
+  await expect(page.locator("#jNextAction")).toBeVisible();
+  await expect(page.locator("#jNextAction")).toHaveAttribute("href","?page=settings#accountPanel");
+  expect((await page.locator("#jNextAction").boundingBox()).height).toBeGreaterThanOrEqual(44);
+  await expect(page.locator("#journeyFlow .sectionHead .sub")).toContainText("lưu vào tài khoản sau khi đăng nhập");
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+ });
+}
+
+test("hosts without the main-host gate keep the old first step and hide the sign-in link",async({page})=>{
+ await page.goto("/?page=journey");
+ await page.evaluate(()=>PICKLEUP_PAGE_LOADER.ensure("journey"));
+ await expect(page.locator("#jNext")).toContainText("Chọn số ngày tập");
+ await expect(page.locator("#jNextAction")).toBeHidden();
+});

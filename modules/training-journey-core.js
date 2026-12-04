@@ -5,7 +5,7 @@
 const GOALS=root.PICKLEUP_WEEKLY_GOALS,PLAN=root.PICKLEUP_WEEKLY_PLANNER,CHECK=root.PICKLEUP_WEEK_CHECKINS;
 const SKILLS=["serve","return","dink","volley","position","strategy"];
 const validScores=x=>x&&typeof x==="object"&&SKILLS.every(k=>Number.isInteger(x[k])&&x[k]>=0&&x[k]<=20);
-function build({lessons=[],goal=null,planPrefs=null,checkins=null,history=[],records={},trainingLog=[],stageChecks=[],selfAssessment=null,advancedChecks=[],goalConfigured=false,selectedLessonId=null,selectedPersonalPlan=false,now=new Date()}={}){
+function build({lessons=[],goal=null,planPrefs=null,checkins=null,history=[],records={},trainingLog=[],stageChecks=[],selfAssessment=null,advancedChecks=[],goalConfigured=false,selectedLessonId=null,selectedPersonalPlan=false,signInToSave=false,now=new Date()}={}){
  if(!GOALS||!PLAN||!CHECK)throw Error("Thiếu module nền tảng Hành trình");
  const config=GOALS.validSettings(goal)?goal:GOALS.DEFAULT;
  const prefs=PLAN.validSettings(planPrefs)?planPrefs:PLAN.DEFAULT;
@@ -31,6 +31,9 @@ function build({lessons=[],goal=null,planPrefs=null,checkins=null,history=[],rec
  const remaining=plan.days.filter(d=>d.kind==="practice"&&d.date>=date).length;
  let next;
  if(todayDone)next={code:"review",text:"Hôm nay đã xác nhận tập. Xem tóm tắt và chọn bước tiếp theo phù hợp."};
+ // V5.40.2 (plan G4): on the main host nothing can be saved before sign-in (ADR-0002), so a new visitor is told
+ // that first instead of being sent to a goal form that will refuse to save.
+ else if(signInToSave)next={code:"signin",text:"Đăng nhập để lưu mục tiêu, điểm và buổi tập vào tài khoản (Dữ liệu → Tài khoản, mã gửi qua email). Chưa đăng nhập bạn vẫn xem được mọi bài và dùng đồng hồ."};
  else if(!goalConfigured)next={code:"goal",text:"Chọn số ngày tập và cấp độ để cá nhân hóa lộ trình."};
  else if(!assessment)next={code:"assess",text:"Bạn có thể đánh giá 6 kỹ năng để tạo mốc khởi đầu; không bắt buộc trước khi tập."};
  else if(!lesson)next={code:"lesson",text:"Chưa tìm được giáo án phù hợp, hãy kiểm tra cấp độ và thư viện Học viện."};
@@ -53,7 +56,7 @@ function build({lessons=[],goal=null,planPrefs=null,checkins=null,history=[],rec
   todayEntry,todayScheduled:todays?.kind==="practice",remainingScheduled:remaining,
   doneThisWeek:current.done,minutesThisWeek:current.minutes,skippedThisWeek:current.skipped,
   target:totalDays,next,recommendationReason:choice?"Bài bạn chọn gần nhất trong Học viện.":recommended.reason,
-  links:Object.freeze({assess:"?page=coach#selfAssessment",goals:"?page=progress#weeklyGoals",
+  links:Object.freeze({signin:"?page=settings#accountPanel",assess:"?page=coach#selfAssessment",goals:"?page=progress#weeklyGoals",
    plan:"?page=progress#weeklyPlanner",academy:"?page=academy#academy",
    court:selectedPersonalPlan?"?page=court#pcOnCourt":"?page=coach#personalCoach",
    results:"?page=progress#weeklyReality"})

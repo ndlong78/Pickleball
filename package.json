@@ -1,7 +1,7 @@
 {
   "name": "pickleup",
   "private": true,
-  "version": "5.40.1",
+  "version": "5.40.2",
   "description": "PickleUp responsive PWA",
   "scripts": {
     "test:responsive": "playwright test",
