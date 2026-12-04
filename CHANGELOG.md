@@ -6,7 +6,7 @@ Bản mới nhất đứng đầu. Mỗi bản phát hành thêm một mục ở
 
 ## Các bản phát hành (V5.15 trở đi)
 
-**V5.40.2 — 04/12/2026 (đang PR):** Hành trình: khách trên địa chỉ chính được gợi ý "Đăng nhập để lưu" trước tiên (kèm nút sang Tài khoản) thay vì bị đưa tới form mục tiêu rồi mới biết không lưu được; sửa câu mô tả cũ "không yêu cầu tài khoản" (G4)
+**V5.40.2 — 04/12/2026 (đã phát hành, #92):** Hành trình: khách trên địa chỉ chính được gợi ý "Đăng nhập để lưu" trước tiên (kèm nút sang Tài khoản) thay vì bị đưa tới form mục tiêu rồi mới biết không lưu được; sửa câu mô tả cũ "không yêu cầu tài khoản" (G4)
 
 **V5.40.1 — 04/12/2026 (đã phát hành, #91):** Đạt WCAG 2.1 AA trên 9 trang ở 390/820/1180/1440 px theo axe-core: chữ phụ và màu nhấn đậm hơn (≥4,9:1), thanh tiến độ ở Tiến bộ là progressbar có giá trị; thêm test axe vào CI (G4)
 

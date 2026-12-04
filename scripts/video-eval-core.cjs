@@ -8,7 +8,7 @@ const VIEWS=new Set(["side","front","oblique","any"]);
 const MIN_SAMPLE=30;
 
 /** labels.csv: `file,view,expect[,note]`; expect is ok, insufficient, or up to two finding ids joined by `;`. */
-function parseLabels(text){
+function parseLabels(text,ids=core.FINDING_IDS){
  const rows=[],errors=[],seen=new Set();
  String(text).split(/\r?\n/).forEach((raw,i)=>{
   const line=raw.trim(),n=i+1;
@@ -25,7 +25,7 @@ function parseLabels(text){
   else if(expect==="ok")findings=[];
   else{
    findings=expect.split(";").map(s=>s.trim()).filter(Boolean);
-   const bad=findings.filter(id=>!core.FINDING_IDS.includes(id));
+   const bad=findings.filter(id=>!ids.includes(id));
    if(bad.length){errors.push("dòng "+n+": mã gợi ý không có: "+bad.join(", "));return}
    if(findings.length>2||new Set(findings).size!==findings.length){errors.push("dòng "+n+": tối đa 2 gợi ý khác nhau");return}
   }
@@ -42,26 +42,28 @@ function metricsOf(record){
 
 function predict(result,thresholds){
  if(!result||result.status!=="ok")return {status:result?result.status:"missing",findings:null};
+ // Modes other than the ready position (the G5 serve spike) hand over their finding ids already computed.
+ if(Array.isArray(result.findings))return {status:"ok",findings:result.findings.slice().sort()};
  return {status:"ok",findings:core.findingsFor(metricsOf(result.record),thresholds).map(f=>f.id).sort()};
 }
 
 const same=(a,b)=>a.status===b.status&&(a.status!=="ok"||a.findings.join(";")===b.findings.join(";"));
 
 /** Agreement of predictions with labels. results: Map file -> {status, record}. */
-function compare(labels,results,thresholds=core.THRESHOLDS){
- const per={};for(const id of core.FINDING_IDS)per[id]={tp:0,fp:0,fn:0};
+function compare(labels,results,thresholds=core.THRESHOLDS,ids=core.FINDING_IDS){
+ const per={};for(const id of ids)per[id]={tp:0,fp:0,fn:0};
  const clips=[];let match=0,scored=0;
  for(const label of labels){
   const result=results.get(label.file),p=predict(result,thresholds),ok=same(label,p);
   if(p.status!=="missing")scored++;
   if(ok)match++;
   if(label.status==="ok"&&p.status==="ok"){
-   for(const id of core.FINDING_IDS){
+   for(const id of ids){
     const e=label.findings.includes(id),g=p.findings.includes(id);
     if(e&&g)per[id].tp++;else if(g)per[id].fp++;else if(e)per[id].fn++;
    }
   }
-  const view=result&&result.record?result.record.view_kind:null;
+  const view=result&&result.record?result.record.view_kind:result&&result.view||null;
   clips.push({file:label.file,expected:label.status==="ok"?(label.findings.join(";")||"ok"):label.status,
    predicted:p.status==="ok"?(p.findings.join(";")||"ok"):p.status,match:ok,
    view,viewMismatch:label.view!=="any"&&!!view&&view!==label.view});
@@ -100,7 +102,7 @@ function sweep(labels,results,base=core.THRESHOLDS){
 const pct=x=>x==null?"–":Math.round(x*100)+"%";
 function markdown(report){
  const r=report.compare,lines=["# Đồng thuận phân tích video với nhãn","",
-  "- Phiên bản phân tích: `"+report.version+"`, engine `"+report.engine+"`, "+report.generatedAt,
+  "- Chế độ: "+(report.mode||"ready")+", phiên bản phân tích: `"+report.version+"`, engine `"+report.engine+"`, "+report.generatedAt,
   "- Số clip: "+r.n+" (chạy được "+r.scored+"), khớp hoàn toàn: **"+r.match+"/"+r.n+" = "+pct(r.agreement)+"**",
   "- Nhãn là của người quay, chưa được HLV kiểm chứng.","","## Theo từng gợi ý","","| Gợi ý | TP | FP | FN | Precision | Recall |","|---|---|---|---|---|---|"];
  for(const [id,f] of Object.entries(r.findings))lines.push("| "+id+" | "+f.tp+" | "+f.fp+" | "+f.fn+" | "+pct(f.precision)+" | "+pct(f.recall)+" |");

@@ -65,3 +65,6 @@ Chỉ đổi ngưỡng trong app khi đủ **cả bốn** điều kiện:
 2. Ngưỡng mới làm mức khớp tăng rõ (≥ 10 điểm %), và không gợi ý nào tụt precision hoặc recall.
 3. Kiểm lại trên **bộ clip thứ hai** chưa dùng để dò, hoặc ít nhất 10 clip mới, và vẫn đạt mức khớp ≥ 80% (tiêu chí G3).
 4. PR đổi ngưỡng tăng `VERSION` lên `ready-v2`. Kết quả cũ (`ready-v1`) không so với kết quả mới; biểu đồ xu hướng đã tự tách theo phiên bản. App vẫn ghi "chưa được HLV kiểm chứng".
+
+## Giao bóng (spike G5)
+`npm run video:eval -- --mode serve --clips <thư mục>` dùng cùng `labels.csv`. Cột `expect` nhận `ok`, `insufficient`, `serve_contact_high`, `serve_not_upward`. Cách quay, giới hạn và tiêu chí quyết định xem [VIDEO_SERVE_SPIKE](VIDEO_SERVE_SPIKE.md).
