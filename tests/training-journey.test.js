@@ -79,3 +79,14 @@ test("legacy missing lesson, invalid check-ins and week boundaries stay honest",
  assert.equal(core.build({...base,checkins:checks,now:new Date("2026-11-02T12:00:00Z")}).doneThisWeek,0);
  assert.equal(core.build({...base,checkins:checks,now:new Date("2026-11-02T12:00:00Z")}).postSession,null);
 });
+
+test("V5.40.2: a signed-out visitor on the main host is told to sign in first, before goals; a done check-in is still reviewed",()=>{
+ const x=core.build({lessons,now,signInToSave:true});
+ assert.equal(x.next.code,"signin");
+ assert.match(x.next.text,/Đăng nhập để lưu/);
+ assert.equal(x.links.signin,"?page=settings#accountPanel");
+ assert.equal(core.build({lessons,now}).next.code,"goal","hosts without the gate keep the old first step");
+ assert.equal(core.build({...base,stageChecks:[stage],signInToSave:true}).next.code,"signin","before assessment and practice too");
+ const c=check.change(check.empty(),"2026-10-29","done",35,"PU-001",now);
+ assert.equal(core.build({...base,checkins:c,signInToSave:true}).next.code,"review","a check-in already on this device is still reviewed");
+});

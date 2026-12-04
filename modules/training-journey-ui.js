@@ -16,7 +16,7 @@ function snapshot(){
  let trainingLog=[];try{trainingLog=window.PICKLEUP_ACTIVITY?window.PICKLEUP_ACTIVITY.training():window.PICKLEUP_TRAINING_LOG?.read(localStorage)||[]}catch(_){}
  return j.build({lessons,goal,planPrefs:prefs,checkins:c.read(raw(c.KEY)),history,records:parse("pickleup_academy_v2",{}),
  trainingLog,stageChecks:parse("pickleup_stage_checks_v23",[]),selfAssessment:window.PICKLEUP_ACTIVITY?.isAccount()?window.PICKLEUP_ACTIVITY.assessments("self")[0]||null:null,advancedChecks:window.PICKLEUP_ACTIVITY?.isAccount()?window.PICKLEUP_ACTIVITY.assessments("advanced"):[],goalConfigured:data?.isAccount()?data.getView().goalConfigured===true:g.validSettings(parse(g.KEY,null)),
- selectedLessonId:raw("pickleup_academy_last_lesson_v4"),selectedPersonalPlan:ready});
+ selectedLessonId:raw("pickleup_academy_last_lesson_v4"),selectedPersonalPlan:ready,signInToSave:window.PickleUpGuestWrites?.allowed()===false});
 }
 let current=null,draftDirty=false,viewRevision='0',viewDeleted=false,viewTag='';
 $('jTodayMinutes').addEventListener('input',()=>{draftDirty=true});
@@ -32,6 +32,7 @@ function redraw(){
  $("jProgress").textContent=x.doneThisWeek+"/"+x.target;
  $("jMinutes").textContent=x.minutesThisWeek+" phút";
  $("jNext").textContent=x.next.text;
+ const nextAction=$("jNextAction");if(nextAction){nextAction.hidden=x.next.code!=="signin";nextAction.href=x.links.signin}
  const post=x.postSession;
  $("jPostSession").hidden=!post;
  if(post){
