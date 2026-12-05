@@ -35,3 +35,9 @@ jobs:
           retention-days: 35
           if-no-files-found: error
           compression-level: 0
+      - name: Capacity report (aggregates only; warns at 70%, flags 90% of Free plan limits)
+        if: success() || failure()
+        env:
+          CAPACITY_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          CAPACITY_PUBLIC: "1"
+        run: bash scripts/db_capacity.sh
