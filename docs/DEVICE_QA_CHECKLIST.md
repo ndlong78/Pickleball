@@ -12,6 +12,7 @@ Mục G2 trong [kế hoạch 12/2026–05/2027](PLAN_2026-12_2027-05.md). Playwr
   - **A** là tài khoản thử của owner. Tránh tài khoản có dữ liệu quan trọng, nếu được.
   - **B** là tài khoản thứ hai, dùng cho mục đổi tài khoản.
 - **Ghi phiên bản trước khi thử:** Dữ liệu → **Thông tin ứng dụng** → **Sao chép thông tin thiết bị**, dán vào ô "Thiết bị" của bảng kết quả. Nếu phiên bản chưa đúng bản mới nhất, đóng hẳn ứng dụng rồi mở lại.
+- **Khi gặp lỗi (từ V5.41.2):** đừng đóng tab. Mở Dữ liệu → **Thông tin ứng dụng** → **Sao chép báo cáo lỗi**, dán vào ô "Lỗi" của khối kết quả. Báo cáo gồm thông tin thiết bị và tối đa 20 lỗi JS gần nhất của tab, đã lược email, mã, khóa và địa chỉ đầy đủ. Đóng tab là mất nhật ký; tải lại trang vẫn giữ.
 - **Ký hiệu kết quả:**
   - ✅ đạt;
   - ❌ lỗi: ghi bước, điều thấy được, ảnh chụp nếu có;
@@ -78,6 +79,7 @@ B1 ✅  B2 ✅ (mã đến sau ~30 s)  B3 ✅  B4 ✅  B5 ✅  B6 ✅  B7 ➖
 C1 ✅  …
 D1 ✅ (tải 25 s)  D4 ✅ <dán chẩn đoán>  …
 E1 ✅
+Lỗi: <nếu có, dán "Sao chép báo cáo lỗi">
 Lỗi: <ID> — <mô tả ngắn>
 ```
 

@@ -22,11 +22,12 @@ async function collect(env=root){
  const auth=env.PICKLEUP_AUTH_CONFIG,writes=env.PickleUpGuestWrites;
  let signedIn=false;try{signedIn=writes?.signedIn?.()===true}catch(_){}
  info.account=auth?.enabled!==true?"bản không có tài khoản":signedIn?"đã đăng nhập":"chưa đăng nhập";
+ try{const log=env.PickleUpErrorLog;info.errors=log?log.read(env).reduce((n,e)=>n+e.count,0):null}catch(_){info.errors=null}
  info.browser=String(nav.userAgent||"").slice(0,300);
  info.time=new Date(typeof env.now==="function"?env.now():Date.now()).toISOString();
  return info;
 }
-const LABELS=[["version","Phiên bản ứng dụng"],["caches","Bộ nhớ đệm PWA"],["worker","Service worker"],["mode","Cách mở"],["screen","Màn hình"],["network","Mạng"],["storage","Dung lượng đã dùng / cho phép"],["persisted","Lưu trữ bền vững"],["account","Tài khoản"],["browser","Trình duyệt"],["time","Thời điểm (UTC)"]];
+const LABELS=[["version","Phiên bản ứng dụng"],["caches","Bộ nhớ đệm PWA"],["worker","Service worker"],["mode","Cách mở"],["screen","Màn hình"],["network","Mạng"],["storage","Dung lượng đã dùng / cho phép"],["persisted","Lưu trữ bền vững"],["account","Tài khoản"],["errors","Lỗi ghi được trong tab này"],["browser","Trình duyệt"],["time","Thời điểm (UTC)"]];
 function rows(info){
  return LABELS.map(([k,label])=>{
   const v=info[k];

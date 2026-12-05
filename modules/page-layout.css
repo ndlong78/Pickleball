@@ -237,5 +237,6 @@ html.pickleup-routing .hero[data-page-current]+main .page-header{margin-top:18px
 .app-info-list{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:4px 12px;margin:10px 0}
 .app-info-list dt{font-weight:600}
 .app-info-list dd{margin:0;overflow-wrap:anywhere}
-#appInfoCopy{min-height:44px}
+.error-log-list{margin:8px 0;padding-left:22px;font-size:14px}.error-log-list li{overflow-wrap:anywhere;margin-bottom:6px}.error-log-list:empty{display:none}.error-log-actions{display:flex;flex-wrap:wrap;gap:8px}
+#appInfoCopy,#errorLogCopy,#errorLogClear{min-height:44px}
 @media(max-width:549px){.app-info-list{grid-template-columns:minmax(0,1fr)}.app-info-list dd{margin-bottom:6px}}
