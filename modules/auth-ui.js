@@ -24,7 +24,7 @@ async function init(){
    previousUser=state.user?.id;current=state;
    const signed=state.status==="authenticated";
    form.hidden=signed||state.status==="restoring";logout.hidden=probe.hidden=!signed&&!state.error;if(del)del.hidden=!signed;
-   status.textContent=state.error||(signed?"Đã đăng nhập: "+state.user.email:state.status==="restoring"?"Đang khôi phục phiên…":deletedNotice||"Chế độ khách");if(signed)deletedNotice=null;
+   status.textContent=state.error||(signed?"Đã đăng nhập: "+state.user.email+(state.offline?" · đang ngoại tuyến. Thay đổi được lưu trên máy và gửi đi khi có mạng (phiên được làm mới lúc đó).":""):state.status==="restoring"?"Đang khôi phục phiên…":deletedNotice||"Chế độ khách");if(signed)deletedNotice=null;
    controls();
   });
   await adapter.ready;

@@ -11,22 +11,63 @@ function createGuardedFetch(getGeneration,fetcher=(...args)=>root.fetch(...args)
   return new Response(noBody?null:body,{status:response.status,statusText:response.statusText,headers:response.headers});
  };
 }
-function createAuthAdapter(client,{rpcTransport,allowSignup=true}={}){
- let generation=0,session=null,stopped=false;
+/* Offline hold (ADR-0010): when the access token has expired and the SDK could not refresh it because the network is
+   unreachable, keep the owner that Supabase still stores on this device so on-device account work (cache + outbox)
+   continues on court. No token is used while held: private RPCs answer network_error and nothing reaches the server
+   until the SDK refreshes. A definitive refresh failure (SIGNED_OUT, non-network error) still signs the user out.
+   storedIdentity() reads only the SDK's own stored session; without it the adapter behaves as before (hides). */
+const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const networkFailure=error=>error?.name==="AuthRetryableFetchError"||error?.status===0||/fetch|network/i.test(String(error?.message||""));
+function readStoredIdentity(storage,key){
+ try{const raw=storage?.getItem(key);if(!raw)return null;const value=JSON.parse(raw),user=value?.user;
+  return user&&typeof user.id==="string"&&UUID.test(user.id)&&typeof value.refresh_token==="string"&&value.refresh_token?{id:user.id,email:typeof user.email==="string"?user.email:"",expiresAt:Number.isSafeInteger(value.expires_at)?value.expires_at:0}:null}catch(_){return null}
+}
+function createAuthAdapter(client,{rpcTransport,allowSignup=true,storedIdentity=()=>null}={}){
+ let generation=0,session=null,stopped=false,held=false;
  const listeners=new Set(),controllers=new Set();
- let state={status:"restoring",user:null,error:null};
+ let state={status:"restoring",user:null,error:null,offline:false};
  const publish=()=>listeners.forEach(fn=>fn({...state}));
  function invalidate(){generation++;for(const c of controllers)c.abort();controllers.clear()}
  function accept(next){
   if(stopped)return;
   if(state.status!=="restoring"&&!state.error&&next?.user.id===session?.user.id&&next?.access_token===session?.access_token)return;
-  invalidate();session=next;
-  state={status:next?"authenticated":"guest",user:next?{id:next.user.id,email:next.user.email}:null,error:null};publish();
+  invalidate();session=next;held=false;
+  state={status:next?"authenticated":"guest",user:next?{id:next.user.id,email:next.user.email}:null,error:null,offline:false};publish();
  }
- const subscription=client.auth.onAuthStateChange((_event,next)=>accept(next)).data.subscription;
- const expiryTimer=setInterval(()=>{if(session?.expires_at*1000<=Date.now())accept(null)},1000);
+ // Returns true when the device-stored owner is kept for offline work. Never switches to a different account.
+ function hold(){
+  if(stopped)return false;
+  const id=storedIdentity();
+  if(!id||state.status==="authenticated"&&state.user?.id!==id.id)return false;
+  if(held&&state.user?.id===id.id)return true;
+  invalidate();held=true;session={user:{id:id.id,email:id.email},access_token:null,expires_at:0};
+  state={status:"authenticated",user:{id:id.id,email:id.email},error:null,offline:true};publish();return true;
+ }
+ // Ask the SDK to refresh now (on expiry or when the network returns); its events decide the outcome.
+ let lastRefresh=0;
+ function refresh(){
+  if(stopped||Date.now()-lastRefresh<10000)return;lastRefresh=Date.now();
+  try{client.auth.getSession().then(({data,error})=>{if(stopped||!held)return;if(data?.session)accept(data.session);else if(!(error&&networkFailure(error)))accept(null)},()=>{})}catch(_){}
+ }
+ const subscription=client.auth.onAuthStateChange((event,next)=>{
+  // The SDK reports INITIAL_SESSION as null when an offline refresh failed; getSession() below decides that case.
+  if(!next&&event==="INITIAL_SESSION"&&(state.status==="restoring"||held))return;
+  accept(next);
+ }).data.subscription;
+ const expiryTimer=setInterval(()=>{if(!held&&session?.expires_at*1000<=Date.now()){if(hold())refresh();else accept(null)}},1000);
+ // Fast path: the SDK retries an offline refresh for ~30 s before reporting it. A stored session that is already
+ // (or about to be) expired is held at once; the getSession() result below then confirms, replaces or ends it.
+ // `ready` resolves when the first state is known: the SDK's answer, or an early hold (runtimes wait on it).
+ let settle;const decided=new Promise(r=>settle=r);
+ const early=storedIdentity();
+ if(early&&early.expiresAt*1000<=Date.now()+90000&&hold())settle();
  const initial=generation;
- const ready=client.auth.getSession().then(({data,error})=>{if(initial===generation){accept(error?null:data.session);if(error){state.error="Không khôi phục được phiên. Hãy đăng nhập lại.";publish()}}}).catch(()=>{if(initial===generation)accept(null)});
+ const restored=client.auth.getSession().then(({data,error})=>{
+  if(initial!==generation&&!held)return;
+  if(error&&networkFailure(error)&&hold())return;
+  accept(error?null:data.session);if(error){state.error="Không khôi phục được phiên. Hãy đăng nhập lại.";publish()}
+ }).catch(()=>{if(initial===generation)accept(null)}).finally(()=>settle());
+ const ready=decided;
  async function requestOtp(email,signup){
   if(signup&&!allowSignup)return {error:"Đăng ký mới chưa được mở. Hãy dùng tài khoản thử đã được cấp."};
   const stamp=generation;
@@ -45,6 +86,7 @@ function createAuthAdapter(client,{rpcTransport,allowSignup=true}={}){
  async function privateRead(){
   const stamp=generation,user=session?.user.id;
   if(!user)return {status:"auth_required"};
+  if(held){refresh();return {status:"network_error"}}
   const controller=new AbortController();controllers.add(controller);
   try{
    const {data,error}=await client.rpc("pull_changes",{p_after_revision:"0",p_limit:1,p_protocol_version:1}).abortSignal(controller.signal);
@@ -56,6 +98,7 @@ function createAuthAdapter(client,{rpcTransport,allowSignup=true}={}){
  async function privateRpc(owner,method,args){
   const stamp=generation,pinned=session;
   if(!pinned||owner!==pinned.user.id)return {status:"auth_required"};
+  if(held){refresh();return {status:"network_error"}}
   if(pinned.expires_at*1000<=Date.now())return {status:"auth_required"};
   const body=structuredClone(args),controller=new AbortController();controllers.add(controller);
   try{
@@ -84,7 +127,7 @@ function createAuthAdapter(client,{rpcTransport,allowSignup=true}={}){
   if(error.code==="otp_disabled"||/signups not allowed/i.test(String(error.message||"")))return allowSignup?"Email này chưa có tài khoản. Tích “Đăng ký tài khoản mới nếu chưa có” rồi gửi lại mã.":"Email này chưa có tài khoản được cấp.";
   return "Không thực hiện được. Kiểm tra kết nối hoặc thử lại sau.";
  }
- return {getGeneration:()=>generation,ready,requestOtp,verify,logout,privateRead,deleteAccount,importRpc,syncRpc,eventRpc,planRpc,videoRpc,subscribe(fn){listeners.add(fn);fn({...state});return ()=>listeners.delete(fn)},destroy(){stopped=true;clearInterval(expiryTimer);invalidate();subscription.unsubscribe();listeners.clear()}};
+ return {getGeneration:()=>generation,ready,refresh:()=>{if(held)refresh()},requestOtp,verify,logout,privateRead,deleteAccount,importRpc,syncRpc,eventRpc,planRpc,videoRpc,subscribe(fn){listeners.add(fn);fn({...state});return ()=>listeners.delete(fn)},destroy(){stopped=true;clearInterval(expiryTimer);invalidate();subscription.unsubscribe();listeners.clear()}};
 }
 async function connect(config){
  if(!config?.enabled||!root.PickleUpAuthOrigin?.allowed(root.location,config.url))throw Error("Auth origin disabled");
@@ -97,7 +140,7 @@ async function connect(config){
  const {createClient}=await import("../vendor/supabase.js");
  let adapter;
  const guardedFetch=createGuardedFetch(()=>adapter?.getGeneration());
- adapter=createAuthAdapter(createClient(config.url,config.publishableKey,{global:{fetch:guardedFetch},auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,storageKey:"pickleup_auth_v6"}}),{allowSignup:config.allowSignup===true,rpcTransport:async(method,args,token,signal)=>{
+ adapter=createAuthAdapter(createClient(config.url,config.publishableKey,{global:{fetch:guardedFetch},auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,storageKey:"pickleup_auth_v6"}}),{allowSignup:config.allowSignup===true,storedIdentity:()=>readStoredIdentity(root.localStorage,"pickleup_auth_v6"),rpcTransport:async(method,args,token,signal)=>{
   // Pin the token captured for this request. Never let an A request acquire B's
   // token from an async SDK auth lookup after an account switch.
   const response=await fetch(config.url.replace(/\/$/,"")+"/rest/v1/rpc/"+method,{method:"POST",signal,headers:{apikey:config.publishableKey,Authorization:"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify(args)});
@@ -105,10 +148,12 @@ async function connect(config){
   const text=await response.text();if(new TextEncoder().encode(text).length>16*1024*1024)return {status:"limit_exceeded"};
   return JSON.parse(text);
  }});
+ // Network back: let the SDK refresh a held session right away instead of waiting for its next tick.
+ root.addEventListener?.("online",()=>adapter.refresh());
  return adapter;
 }
 let shared,sharedConfig;
 function getShared(config){if(!config?.enabled)return Promise.reject(Error("Auth disabled"));const identity=config.url+"|"+config.publishableKey+"|"+(config.allowSignup===true);if(shared&&identity!==sharedConfig)return Promise.reject(Error("Auth configuration changed; reload required"));if(!shared){sharedConfig=identity;shared=connect(config).catch(error=>{shared=null;sharedConfig=null;throw error})}return shared}
 root.PickleUpAuth={createAuthAdapter,connect,getShared};
-if(typeof module!=="undefined")module.exports={createAuthAdapter,createGuardedFetch};
+if(typeof module!=="undefined")module.exports={createAuthAdapter,createGuardedFetch,readStoredIdentity};
 })(typeof window!=="undefined"?window:globalThis);
