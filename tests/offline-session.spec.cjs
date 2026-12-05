@@ -44,6 +44,7 @@ test('expired token offline: the check-in is kept on the device at once and sent
  await expect(page.locator('#jDone')).toBeEnabled();
  await checkIn(page,30);
  await expect.poll(()=>checkins(server).map(r=>r.minutes)).toEqual([30]);
+ expect(checkins(server)[0].timezone_at_entry,'ADR-0011 default zone').toBe('Asia/Ho_Chi_Minh');
  const before=await legacy(page);
 
  // At the court: no network, and the last token refresh was more than an hour ago.

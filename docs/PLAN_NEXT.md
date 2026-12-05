@@ -31,7 +31,7 @@ Ký hiệu:
 | B4 | Đo tốc độ tăng của `pickleup_private.sync_changes`; ADR cách dọn nhật ký | Có số đo từ báo cáo dung lượng (cần A2); **chỉ triển khai khi số liệu cho thấy cần** |
 | B5 | Nhập lại tệp "Tải toàn bộ dữ liệu tài khoản" | Xem trước, xác nhận, idempotent, theo CAS; test với dữ liệu cũ và dữ liệu lỗi |
 
-**Tiến độ B3 (V5.41.3, đang PR):**
+**Tiến độ B3 (V5.41.3, #99, đã phát hành):**
 - **Rà phủ kiểm thử.** Đã có sẵn:
   - `sync-ui.spec` "two devices show both conflict versions and archive the user decision" (hai thiết bị sửa cùng mục → giao diện xung đột);
   - "offline edit, reload and lost-ack replay never duplicate";

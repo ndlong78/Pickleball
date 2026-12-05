@@ -6,7 +6,9 @@ Bản mới nhất đứng đầu. Mỗi bản phát hành thêm một mục ở
 
 ## Các bản phát hành (V5.15 trở đi)
 
-**V5.41.3 — 05/12/2026 (đang PR):** Sửa lỗi ngoại tuyến (B3): đã đăng nhập mà mất mạng quá 1 giờ (token hết hạn) thì trên sân vẫn lưu được; trước đây trang treo ~26 giây rồi đòi đăng nhập lại. Adapter giữ owner mà Supabase còn lưu trên máy khi không refresh được vì mạng, không dùng token, gửi outbox đúng một lần khi có mạng lại; refresh bị từ chối thì đăng xuất như cũ ([ADR-0010](docs/decisions/0010-offline-session-hold.md), LL-016). Kiểm thử ngoại tuyến bằng SDK thật: `tests/offline-session.spec.cjs`.
+**V5.41.4 — 05/12/2026 (đang PR):** Múi giờ mặc định cho check-in là Asia/Ho_Chi_Minh (GMT+7): check-in mở ngay sau đăng nhập, không phải xác nhận múi giờ; đổi được trong Dữ liệu. Theo yêu cầu owner ([ADR-0011](docs/decisions/0011-default-timezone-vietnam.md)). Múi giờ đã chọn trước đây giữ nguyên; không còn sao chép múi giờ thiết bị. Bộ nhập dữ liệu cũ điền sẵn Asia/Ho_Chi_Minh.
+
+**V5.41.3 — 05/12/2026 (đã phát hành, #99):** Sửa lỗi ngoại tuyến (B3): đã đăng nhập mà mất mạng quá 1 giờ (token hết hạn) thì trên sân vẫn lưu được; trước đây trang treo ~26 giây rồi đòi đăng nhập lại. Adapter giữ owner mà Supabase còn lưu trên máy khi không refresh được vì mạng, không dùng token, gửi outbox đúng một lần khi có mạng lại; refresh bị từ chối thì đăng xuất như cũ ([ADR-0010](docs/decisions/0010-offline-session-hold.md), LL-016). Kiểm thử ngoại tuyến bằng SDK thật: `tests/offline-session.spec.cjs`.
 
 **V5.41.2 — 05/12/2026 (đã phát hành, #98):** Báo lỗi tại máy (B2): Dữ liệu → Thông tin ứng dụng có thêm "Lỗi gần đây" và nút "Sao chép báo cáo lỗi" (các lỗi JS gần nhất của tab, đã lược email/mã/khóa, không gửi đi đâu). Bộ ghi lỗi `modules/error-log.js` nạp sớm trong shell, lưu tối đa 20 mục trong `sessionStorage` của tab (`pickleup_error_log_v1`), không thuộc sao lưu/đồng bộ/tài khoản. Không ghi lỗi preload bị hủy và lỗi sinh ra khi trang đang rời đi (LL-015).
 

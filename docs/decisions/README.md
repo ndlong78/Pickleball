@@ -20,3 +20,4 @@ Quy ước:
 | [0008](0008-versioning-cadence.md) | Nhịp đánh phiên bản (MINOR chỉ cho tính năng người dùng thấy) và release notes ở docs/releases | active | 29/11/2026 |
 | [0009](0009-gate-guard-pull-request.md) | Gate guard chạy trên `pull_request` vì GitHub chặn `pull_request_target` mặc định | active | 04/12/2026 |
 | [0010](0010-offline-session-hold.md) | Giữ phiên khi ngoại tuyến: token hết hạn không làm mất quyền lưu trên sân | active | 05/12/2026 |
+| [0011](0011-default-timezone-vietnam.md) | Múi giờ mặc định cho check-in: Asia/Ho_Chi_Minh (GMT+7) | active | 05/12/2026 |

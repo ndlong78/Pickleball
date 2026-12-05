@@ -62,6 +62,9 @@ function resolution(view,mode){
  }
  return {action:row.base?.deleted_at?'restore':'put',value:intent(view)};
 }
-const api={KEYS,DEFAULT,DomainError,preferences,checkin,project,timezone,localDay,resolution,intent};
+// Owner decision (ADR-0011): new check-ins use Vietnam time unless the user picks another zone in Dữ liệu.
+const DEFAULT_TIMEZONE='Asia/Ho_Chi_Minh';
+function effectiveTimezone(stored){return timezone(stored)?stored:DEFAULT_TIMEZONE}
+const api={KEYS,DEFAULT,DEFAULT_TIMEZONE,DomainError,preferences,checkin,project,timezone,effectiveTimezone,localDay,resolution,intent};
 if(typeof module!=='undefined')module.exports=api;else root.PickleUpDomainCore=api;
 })(typeof window==='undefined'?globalThis:window);
