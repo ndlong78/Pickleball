@@ -12,7 +12,7 @@ function create({auth,repository,core=root.PickleUpDomainCore,enabled=()=>false,
   const snapshot=await scope.getDomainSnapshot();guard(stamp);
   const timezone=await scope.getDomainTimezone();guard(stamp);
   const projection=core.project(snapshot,{owner,today:core.localDay(now())});
-  state={...state,snapshot,projection,timezone:core.timezone(timezone)?timezone:null};emit();return state;
+  state={...state,snapshot,projection,timezone:core.effectiveTimezone(timezone)};emit();return state;
  }
  async function adopt(next){
   const stamp=++generation;stop();owner=next;
@@ -21,7 +21,7 @@ function create({auth,repository,core=root.PickleUpDomainCore,enabled=()=>false,
   try{
    scope=repository.scope('user:'+next);const consent=await scope.getDomainConsent();guard(stamp);
    if(!consent){state={...state,mode:'guest'};emit();return}
-   const timezone=await scope.getDomainTimezone();guard(stamp);state={...state,mode:'account',timezone:core.timezone(timezone)?timezone:null};await load(stamp);
+   const timezone=await scope.getDomainTimezone();guard(stamp);state={...state,mode:'account',timezone:core.effectiveTimezone(timezone)};await load(stamp);
   }catch(error){if(stamp===generation&&!closed){state={...state,mode:'error',error:error.code||'storage_unavailable'};emit()}}
  }
  const unsubscribe=auth.subscribe(value=>{const next=value.status==='authenticated'?value.user?.id||null:null;if(next!==owner||state.mode==='loading'&&!scope)initial=adopt(next)});
@@ -51,7 +51,7 @@ function create({auth,repository,core=root.PickleUpDomainCore,enabled=()=>false,
   getState(){return structuredClone(state)},
   async refreshLocal(){if(owner&&!state.busy){const stamp=generation;try{const consent=await scope.getDomainConsent();guard(stamp);if(consent!==(state.mode==='account'))await adopt(owner);else if(consent)await load(stamp)}catch(error){if(stamp===generation){state={...state,mode:'error',error:error.code||'storage_unavailable',projection:null,snapshot:null};emit()}}}},
   async useAccount(){
-   return task(async stamp=>{if(!owner)fail('auth_required');await scope.setDomainConsent(true);guard(stamp);const timezone=await scope.getDomainTimezone();guard(stamp);state={...state,mode:'account',timezone:core.timezone(timezone)?timezone:null};await load(stamp);notify(owner);return read(stamp)},{account:false});
+   return task(async stamp=>{if(!owner)fail('auth_required');await scope.setDomainConsent(true);guard(stamp);const timezone=await scope.getDomainTimezone();guard(stamp);state={...state,mode:'account',timezone:core.effectiveTimezone(timezone)};await load(stamp);notify(owner);return read(stamp)},{account:false});
   },
   async useDevice(){guard();if(!owner)fail('auth_required');if(state.busy)fail('busy');const stamp=generation;await scope.setDomainConsent(false);guard(stamp);notify(owner);await adopt(owner)},
   async refresh(){return task(async stamp=>{if(!owner)fail('auth_required');const forceReset=state.mode==='error';state={...state,mode:'account'};return read(stamp,{forceReset})},{account:false})},

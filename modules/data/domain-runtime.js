@@ -30,9 +30,9 @@ const ready=(async()=>{
   channel?.addEventListener('message',event=>{if(event.data?.type==='changed'&&event.data.owner===state.owner)controller.refreshLocal().catch(()=>{})});
   root.addEventListener('focus',()=>controller.refreshLocal().catch(()=>{}));
   await controller.ready;
-  // V5.31: signed in on the main host means the account source, with this device's time zone unless one was chosen.
-  const zone=()=>{try{const z=new Intl.DateTimeFormat().resolvedOptions().timeZone;return PickleUpDomainCore.timezone(z)?z:null}catch(_){return null}};
-  adopt=root.PickleUpStagingPilot?.adopter?.({state:()=>state,useAccount:()=>controller.useAccount(),refresh:()=>controller.refresh(),settle:s=>!s.timezone&&!!zone(),applySettle:()=>controller.setTimezone(zone())},()=>root.PICKLEUP_SYNC_CONFIG?.auto===true)||null;
+  // V5.31: signed in on the main host means the account source. Time zone: Asia/Ho_Chi_Minh unless the user chose
+  // another one in Dữ liệu (ADR-0011); the device zone is no longer copied, so check-in never waits for a first read.
+  adopt=root.PickleUpStagingPilot?.adopter?.({state:()=>state,useAccount:()=>controller.useAccount(),refresh:()=>controller.refresh()},()=>root.PICKLEUP_SYNC_CONFIG?.auto===true)||null;
   // A2: send queued changes on their own; the Sync button still sends immediately.
   sender=root.PickleUpStagingPilot?.syncer?.({state:()=>state,sync:()=>controller.sync()},()=>root.PICKLEUP_SYNC_CONFIG?.auto===true)||null;
   for(const name of ['focus','online'])root.addEventListener(name,()=>{adopt?.schedule(true);sender?.wake()});

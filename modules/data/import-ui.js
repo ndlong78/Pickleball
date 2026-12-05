@@ -43,7 +43,7 @@ file.addEventListener('change',()=>{const chosen=file.files?.[0];locked=false;in
 device.addEventListener('click',()=>{if(device.disabled)return;locked=false;invalidate();text='';choices={};rescue.checked=false;file.value='';task(async stamp=>{
  const captured=await PickleUpRescue.capture(localStorage),input=JSON.stringify(captured);await PickleUpRescue.preview(input);if(stamp!==generation)return;
  text=input;const found=deviceGroups(captured);for(const box of groups.querySelectorAll('input'))box.checked=found.includes(box.value);
- if(!zone.value){try{zone.value=new Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(_){}}
+ if(!zone.value)zone.value=window.PickleUpDomainCore?.DEFAULT_TIMEZONE||'Asia/Ho_Chi_Minh';
  status.textContent='Đã đọc dữ liệu trên máy này (chưa gửi gì). Kiểm tra các nhóm đã chọn và múi giờ, rồi lập preview.'})});
 zone.value='';
 preview.addEventListener('click',()=>{invalidate();if(!text||!owner)return;task(async stamp=>{

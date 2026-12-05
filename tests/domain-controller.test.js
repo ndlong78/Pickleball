@@ -103,3 +103,24 @@ test('restoreIntent needs the account source and a bootstrapped cache, and re-qu
   await assert.rejects(c.restoreIntent({kind:'practice_checkins',id:'2026-10-30',op}),{code:'restore_record_changed'});
  }finally{f.close()}
 });
+
+test('ADR-0011: without a chosen zone, check-ins use Asia/Ho_Chi_Minh at once (no first read needed); a chosen zone still wins',async()=>{
+ const f=await fixture(),c=f.make();try{
+  await c.ready;await c.useAccount();
+  assert.equal(c.getState().timezone,'Asia/Ho_Chi_Minh');
+  const calls=f.calls.length;
+  await c.saveCheckin({day:'2026-11-01',status:'done',minutes:30,timezone:'Asia/Ho_Chi_Minh',expectedLocalRevision:'0'});
+  assert.equal(f.calls.length,calls,'saving needs no RPC');
+  const row=c.getState().projection.rows['practice_checkins:2026-11-01'];
+  assert.equal((await c.sync()).status,'synced');
+  assert.equal(f.servers.get(A).rows.get('practice_checkins:2026-11-01').timezone_at_entry,'Asia/Ho_Chi_Minh');
+  await c.setTimezone('Europe/Paris');assert.equal(c.getState().timezone,'Europe/Paris');
+  await assert.rejects(c.saveCheckin({day:'2026-11-01',status:'skipped',timezone:'Asia/Ho_Chi_Minh',expectedLocalRevision:c.getState().projection.rows['practice_checkins:2026-11-01'].localRevision}),{code:'invalid_domain'});
+  assert.ok(row);
+ }finally{f.close()}
+});
+test('ADR-0011: effectiveTimezone keeps a valid stored zone and falls back to Vietnam time otherwise',()=>{
+ assert.equal(core.DEFAULT_TIMEZONE,'Asia/Ho_Chi_Minh');
+ assert.equal(core.effectiveTimezone('UTC'),'UTC');
+ for(const bad of [null,undefined,'','Mars/Olympus','x'.repeat(81),42])assert.equal(core.effectiveTimezone(bad),'Asia/Ho_Chi_Minh');
+});
