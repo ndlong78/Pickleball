@@ -6,6 +6,8 @@ Bản mới nhất đứng đầu. Mỗi bản phát hành thêm một mục ở
 
 ## Các bản phát hành (V5.15 trở đi)
 
+**V5.41.1 — 05/12/2026 (đang PR):** Nâng thư viện đăng nhập/đồng bộ @supabase/supabase-js 2.57.4 → 2.119.2 (B1, [PLAN_NEXT](docs/PLAN_NEXT.md)): build lại `vendor/supabase.js` từ `dist/index.mjs` (bố cục gói mới). Không đổi hành vi. Bundle nạp khi cần Auth tăng 34 KB → 61 KB gzip.
+
 **V5.41.0 — 05/12/2026 (đã phát hành, #95):** Tải toàn bộ dữ liệu tài khoản: nút trong Dữ liệu → Tài khoản đọc mọi dữ liệu tập trên máy chủ (cả số đo video) và lưu thành một tệp JSON trên thiết bị (G6) [Release notes](docs/releases/RELEASE_V5.41.0.md).
 
 **V5.40.2 — 04/12/2026 (đã phát hành, #92):** Hành trình: khách trên địa chỉ chính được gợi ý "Đăng nhập để lưu" trước tiên (kèm nút sang Tài khoản) thay vì bị đưa tới form mục tiêu rồi mới biết không lưu được; sửa câu mô tả cũ "không yêu cầu tài khoản" (G4)

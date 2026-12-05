@@ -1,6 +1,6 @@
 # PICKLEUP — PRODUCT ROADMAP
 
-**Hiện hành (05/12/2026):** V5.41.0 trên `main` (G1–G6 xong phần mã, CI sau merge sạch). Lịch sử từng bản: [CHANGELOG.md](CHANGELOG.md).
+**Hiện hành (05/12/2026):** V5.41.0 trên `main` (G1–G6 xong phần mã, CI sau merge sạch); V5.41.1 (B1: nâng supabase-js) đang PR. Lịch sử từng bản: [CHANGELOG.md](CHANGELOG.md).
 
 ## Lộ trình tiếp theo
 Sắp theo thứ tự ưu tiên, không gắn thời gian: [docs/PLAN_NEXT.md](docs/PLAN_NEXT.md).

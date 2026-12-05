@@ -1,1 +1,1 @@
-Supabase JS 2.57.4, bundled from the exact npm dependency with `npm run build:auth` (esbuild 0.25.10). No sourcemap or runtime CDN. Upstream MIT license: https://github.com/supabase/supabase-js/blob/v2.57.4/LICENSE
+Supabase JS 2.119.2, bundled from the exact npm dependency with `npm run build:auth` (esbuild 0.25.10). No sourcemap or runtime CDN. Upstream MIT license: `vendor/SUPABASE-LICENSE` (identical to the LICENSE file in the npm package `@supabase/supabase-js@2.119.2`). 2.119.2 ships `dist/index.mjs` (no `dist/module/`), which `build:auth` now points to.
