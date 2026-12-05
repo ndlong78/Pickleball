@@ -120,6 +120,14 @@ jobs:
           docker run --rm -v "$RUNNER_TEMP/restore:/r" postgres:17 sh -c 'pg_restore --list /r/data.dump | grep -q "TABLE DATA public user_preferences" && pg_restore --list /r/data.dump | grep -q "TABLE DATA pickleup_private sync_changes" && pg_restore --list /r/auth.dump | grep -q "TABLE DATA auth users" && pg_restore --list /r/auth.dump | grep -q "TABLE DATA auth identities"'
           grep -q 'db-backup-v1' "$RUNNER_TEMP/restore/manifest.json"
           rm -rf "$RUNNER_TEMP/backup" "$RUNNER_TEMP/restore" "$key"
+      - name: Capacity report against local DB (aggregates only)
+        run: |
+          CAPACITY_DB_URL='postgresql://postgres:postgres@127.0.0.1:54322/postgres' bash scripts/db_capacity.sh > "$RUNNER_TEMP/capacity.md"
+          grep -q 'Dung lượng DB (MB)' "$RUNNER_TEMP/capacity.md"
+          grep -q 'Người dùng hoạt động 30 ngày' "$RUNNER_TEMP/capacity.md"
+          CAPACITY_PUBLIC=1 CAPACITY_DB_URL='postgresql://postgres:postgres@127.0.0.1:54322/postgres' bash scripts/db_capacity.sh > "$RUNNER_TEMP/capacity-public.md"
+          grep -q 'Mức đã dùng' "$RUNNER_TEMP/capacity-public.md"
+          ! grep -Eq '\| [0-9]+(\.[0-9]+)? \|' "$RUNNER_TEMP/capacity-public.md"
       - name: Real OTP, email capture, refresh and private RPC
         run: python3 scripts/test_auth.py
       - name: Install real Auth browser engines

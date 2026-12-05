@@ -106,3 +106,35 @@ Bản client lưu số đo phân tích video lên tài khoản cần bảng và 
    delete from supabase_migrations.schema_migrations where version='20261128000100';
    ```
 5. Kiểm tra nhanh (chỉ đọc): `select to_regclass('public.video_analyses') is not null as installed;` → `true`.
+
+## 5. Theo dõi giới hạn gói Supabase Free (G6)
+Gói Free có giới hạn cứng; vượt giới hạn thì project có thể bị hạn chế. Ngân sách tự động là 0 USD [FLOW-07], nên không tự nâng gói.
+
+| Giới hạn | Cách theo dõi |
+|---|---|
+| DB 500 MB | `scripts/db_capacity.sql` (`db_size_mb`) |
+| 50.000 MAU | `scripts/db_capacity.sql` (`mau_30d`, đăng nhập trong 30 ngày) |
+| Quota số đo video 2000 dòng/tài khoản (của app) | `video_max_per_user`, `video_users_over_80pct` |
+| Băng thông 5 GB/tháng, Storage 1 GB | **Không đo được bằng SQL**: Supabase → Settings → Usage |
+
+**Tự động:**
+- Workflow sao lưu hằng ngày ([§3](#3-sao-lưu-tự-động-hằng-ngày)) chạy thêm bước "Capacity report" bằng `scripts/db_capacity.sh`.
+- Repo công khai nên log chỉ ghi **mức** cho từng giới hạn: < 70%, 70–90%, ≥ 90%. Không ghi số tài khoản hay dung lượng.
+- Khi ≥ 70%: dòng cảnh báo vàng ở trang run. Khi ≥ 90%: dòng lỗi đỏ.
+- Bước này không làm hỏng lần sao lưu.
+
+**Owner xem số liệu đầy đủ (mỗi tháng, hoặc khi thấy cảnh báo):**
+1. Supabase → SQL Editor → dán [`scripts/db_capacity.sql`](../scripts/db_capacity.sql) → Run. Truy vấn chỉ đọc và chỉ trả số tổng hợp; không có email, mã tài khoản hay nội dung tập.
+2. Supabase → Settings → Usage: xem băng thông và Storage.
+
+**Khi chạm ngưỡng:**
+
+| Mức | Việc cần làm |
+|---|---|
+| 70% | Xem bảng lớn nhất trong kết quả SQL. `pickleup_private.sync_changes` là nhật ký đồng bộ, tăng theo thời gian. Lên kế hoạch dọn qua PR riêng có test và migration, **không** xóa tay trên project thật. |
+| 90% | Báo agent mở PR xử lý trước khi chạm 100%. Nâng gói là quyết định chi phí của owner. |
+
+**Kiểm chứng:**
+- CI backend chạy `scripts/db_capacity.sh` trên Supabase local mỗi PR, cả bản đầy đủ lẫn bản công khai. Bản công khai được kiểm là không có số nào trong bảng.
+- `tests/db-capacity.test.js` kiểm ngưỡng, kiểm chế độ công khai, và kiểm SQL không chứa email, cột `user_id` hay lệnh ghi.
+
