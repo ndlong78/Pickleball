@@ -62,3 +62,18 @@ test("B2 an uncaught error on another page is listed in Settings and copied with
  expect(await page.evaluate(()=>sessionStorage.getItem("pickleup_error_log_v1"))).toBe(null);
  expect((await page.locator("#errorLogCopy").boundingBox()).height).toBeGreaterThanOrEqual(44);
 });
+
+test("B2 loads cancelled by a reload (in-flight preloads) do not fill the error log",async({page})=>{
+ // Hold Journey's modules so the reload cancels them mid-flight (WebKit reports each cancelled preload as an error).
+ let hold=true;const pending=[];
+ await page.route(/\/modules\/.*\.js\?v=/,async r=>{if(hold&&!r.request().url().includes("error-log.js")){pending.push(r);return}await r.continue()});
+ await page.goto("/?page=journey",{waitUntil:"commit"});
+ await expect.poll(()=>pending.length).toBeGreaterThan(3);
+ hold=false;
+ await page.reload();
+ for(const r of pending)await r.continue().catch(()=>{});
+ await page.goto("/?page=settings");
+ await page.evaluate(()=>PICKLEUP_PAGE_LOADER.ensure("settings"));
+ expect(await page.evaluate(()=>PickleUpErrorLog.read().filter(e=>e.kind==="resource").map(e=>e.source))).toEqual([]);
+ await expect(page.locator("#errorLogList li")).toHaveCount(0);
+});

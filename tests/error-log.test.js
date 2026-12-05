@@ -4,7 +4,10 @@ const log=require("../modules/error-log.js");
 // A window-like fake: event listeners, sessionStorage, location and a fixed clock.
 function env({storage=true,search="?page=journey"}={}){
  const store=new Map(),listeners={};
+ const timers=new Map();let seq=0;
  const e={location:{search},now:()=>Date.UTC(2026,11,5,9,0,0),
+  setTimeout:(fn)=>{const id=++seq;timers.set(id,fn);return id},clearTimeout:id=>timers.delete(id),
+  flush:()=>{for(const [id,fn] of [...timers]){timers.delete(id);fn()}},
   addEventListener:(type,fn)=>{(listeners[type]=listeners[type]||[]).push(fn)},
   fire:(type,event)=>(listeners[type]||[]).forEach(fn=>fn(event))};
  if(storage===true)e.sessionStorage={getItem:k=>store.has(k)?store.get(k):null,setItem:(k,v)=>store.set(k,String(v)),removeItem:k=>store.delete(k)};
@@ -22,6 +25,8 @@ test("records uncaught errors, rejections and failed loads with route, place and
  const rej=Object.assign(new Error("không gửi được"),{name:"ExportError",code:"network_error"});
  w.fire("unhandledrejection",{reason:rej});
  w.fire("error",{target:{tagName:"SCRIPT",src:"https://pickleup.example/modules/video-ui.js?v=5.41.1"}});
+ assert.equal(log.read(w).length,1,"failed loads and rejections are held briefly");
+ w.flush();
  const list=log.read(w);
  assert.equal(list.length,3);
  assert.deepEqual(list.map(e=>e.kind),["error","promise","resource"]);
@@ -42,7 +47,7 @@ test("never stores e-mail, tokens, keys, ids, OTP fields or URL queries",()=>{
  const w=env();log.clear(w);log.install(w);
  const secret="Lỗi cho someone@example.invalid token=abc123 eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.sig sb_publishable_AbC user 11111111-1111-4111-8111-111111111111 "+"a".repeat(40)+" at https://x.supabase.co/auth/v1/verify?email=q%40x.y&token=999999#access_token=zzz {\"otp\":\"123456\"}";
  w.fire("error",{error:Object.assign(new Error(secret),{stack:"Error: "+secret}),target:w});
- w.fire("unhandledrejection",{reason:secret});
+ w.fire("unhandledrejection",{reason:secret});w.flush();
  const raw=w.store.get(log.KEY);
  assert.doesNotMatch(raw,/someone@|example\.invalid|abc123|eyJhbGci|sb_publishable_AbC|11111111-1111|a{40}|supabase\.co|999999|zzz|123456/);
  assert.match(raw,/\[email\]/);assert.match(raw,/\[uuid\]/);assert.match(raw,/\[key\]/);assert.match(raw,/\/auth\/v1\/verify/);
@@ -51,7 +56,7 @@ test("never stores e-mail, tokens, keys, ids, OTP fields or URL queries",()=>{
 test("non-Error rejections are named, not serialised",()=>{
  const w=env();log.clear(w);log.install(w);
  w.fire("unhandledrejection",{reason:{plan:{goal:"bí mật"},code:"stale"}});
- w.fire("unhandledrejection",{reason:undefined});
+ w.fire("unhandledrejection",{reason:undefined});w.flush();
  const list=log.read(w);
  assert.equal(list[0].message,"(Object) [stale]");
  assert.equal(list[1].message,"undefined");
@@ -82,4 +87,21 @@ test("blocked or corrupt sessionStorage falls back to memory and never throws",(
  corrupt.store.set(log.KEY,JSON.stringify([{t:1},{t:"x",kind:"error",message:"ok",count:1},"junk"]));
  assert.deepEqual(log.read(corrupt).map(e=>e.message),["ok"]);
  assert.equal(log.install(null),false);
+});
+
+test("cancelled preloads and anything after pagehide are not logged; pageshow resumes logging",()=>{
+ const w=env();log.clear(w);log.install(w);
+ for(const rel of ["preload","prefetch","modulepreload"])w.fire("error",{target:{tagName:"LINK",rel,href:"https://x.example/modules/a.js?v=1"}});
+ w.fire("error",{target:{tagName:"LINK",rel:"stylesheet",href:"https://x.example/modules/page-layout.css?v=1"}});w.flush();
+ assert.deepEqual(log.read(w).map(e=>e.kind+" "+e.source),["resource /modules/page-layout.css"]);
+ // A load cancelled just before the page goes away is dropped too (held, then pagehide).
+ w.fire("error",{target:{tagName:"SCRIPT",src:"https://x.example/modules/c.js"}});
+ w.fire("pagehide",{});w.flush();
+ w.fire("error",{target:{tagName:"SCRIPT",src:"https://x.example/modules/b.js"}});
+ w.fire("unhandledrejection",{reason:new TypeError("Load failed")});
+ w.fire("error",{message:"late",target:w});w.flush();
+ assert.equal(log.read(w).length,1,"nothing recorded while the page is going away");
+ w.fire("pageshow",{});
+ w.fire("error",{message:"after bfcache restore",target:w});
+ assert.equal(log.read(w).length,2);
 });

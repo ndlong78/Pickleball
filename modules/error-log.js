@@ -5,7 +5,7 @@
  * queries/hashes never reach the log. Not user data: it is not part of backups, sync or the account. Never throws. */
 (function(root){
 "use strict";
-const KEY="pickleup_error_log_v1",MAX=20,MESSAGE=300,STACK=1200,FRAMES=8;
+const KEY="pickleup_error_log_v1",MAX=20,MESSAGE=300,STACK=1200,FRAMES=8,HOLD_MS=800;
 let memory=[];
 
 const URL_RE=/\b(?:https?|blob|file):\/\/[^\/\s)'"]*(\/[^\s?#)'":]*)?(?:\?[^\s#)'":]*)?(?:#[^\s)'"]*)?/gi;
@@ -67,18 +67,31 @@ function record(env,kind,{message,source="",line=null,col=null,stack=""}){
 function install(env=root){
  if(!env||typeof env.addEventListener!=="function"||env.__pickleupErrorLog)return false;
  env.__pickleupErrorLog=true;
+ // Loads that the browser cancels because the page is going away (reload, navigation) are not app errors; WebKit
+ // reports each cancelled <link rel=preload> as an error and would fill the log with noise, pushing real errors out.
+ // Failed loads and rejections are held briefly: if the page goes away meanwhile they were caused by leaving it
+ // (cancelled loads, aborted fetches, "Module không tải được" from the loader), whichever order the browser uses.
+ let leaving=false;const held=new Set();
+ const wait=typeof env.setTimeout==="function"?env.setTimeout.bind(env):setTimeout,stop=typeof env.clearTimeout==="function"?env.clearTimeout.bind(env):clearTimeout;
+ const later=(kind,data)=>{const id=wait(()=>{held.delete(id);if(!leaving)record(env,kind,data)},HOLD_MS);held.add(id)};
+ env.addEventListener("pagehide",()=>{leaving=true;for(const id of held)stop(id);held.clear()});
+ env.addEventListener("pageshow",()=>{leaving=false});
  env.addEventListener("error",event=>{
+  if(leaving)return;
   const target=event?.target;
   // A failed <script>/<link>/<img> load reaches window only in the capture phase and has no message.
   if(target&&target!==env&&typeof target.tagName==="string"){
-   record(env,"resource",{message:"Không tải được "+target.tagName.toLowerCase(),source:target.src||target.href||""});return;
+   // A failed preload/prefetch is only a hint; if the file is really missing, the <script>/<link> that uses it reports.
+   if(target.tagName==="LINK"&&/\b(preload|prefetch|modulepreload)\b/i.test(String(target.rel||"")))return;
+   later("resource",{message:"Không tải được "+target.tagName.toLowerCase(),source:target.src||target.href||""});return;
   }
   const err=event?.error;
   record(env,"error",{message:err?describe(err):String(event?.message||"Lỗi không rõ"),source:event?.filename||"",line:event?.lineno,col:event?.colno,stack:stackOf(err)});
  },true);
  env.addEventListener("unhandledrejection",event=>{
+  if(leaving)return;
   const reason=event?.reason;
-  record(env,"promise",{message:describe(reason),stack:stackOf(reason)});
+  later("promise",{message:describe(reason),stack:stackOf(reason)});
  });
  return true;
 }
