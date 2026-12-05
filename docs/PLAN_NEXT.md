@@ -1,0 +1,54 @@
+# Lộ trình tiếp theo (sau G1–G6)
+
+Lập ngày 05/12/2026 theo yêu cầu của owner. **Không gắn thời gian:** sắp theo thứ tự ưu tiên và phụ thuộc; xong việc nào làm tiếp việc sau. Kế hoạch này nối tiếp [PLAN_2026-12_2027-05](PLAN_2026-12_2027-05.md), nơi phần mã của G1–G6 đã xong và đang chạy trên production V5.41.0.
+
+**Nguyên tắc** (AGENTS.md):
+- PR nhỏ, CI xanh mới merge [MERGE-01].
+- Đánh số phiên bản theo [PWA-03] bằng `npm run bump`.
+- Không làm tính năng nào trước khi có chứng cứ của chính nó. Ví dụ: không làm `serve-v1` khi chưa có clip.
+
+Ký hiệu:
+- **A** = việc owner làm, agent xử lý kết quả.
+- **B** = agent làm được ngay.
+- **C** = cần owner quyết định trước (ADR).
+
+## Bước 1 — Làm ngay, không phụ thuộc
+| # | Việc | Vì sao | Tiêu chí xong | Trạng thái |
+|---|---|---|---|---|
+| B1 | Nâng `@supabase/supabase-js` từ 2.57.4 lên bản ổn định mới | Thư viện đăng nhập/đồng bộ, đang chậm khoảng 60 bản | Build lại `vendor/supabase.js`; CI backend xanh (OTP thật, refresh, đổi tài khoản, đồng bộ) trên Chromium + WebKit; owner thử đăng nhập trên điện thoại | đang làm |
+| B2 | Báo lỗi tại máy: Dữ liệu → "Sao chép báo cáo lỗi" (các lỗi JS gần nhất) | A1 cần log, không chỉ ảnh chụp | Không chứa email, token hay dữ liệu tập; có test | chưa |
+
+## Bước 2 — Chứng cứ thật (owner; nên bắt đầu sau B2)
+| # | Việc | Agent xử lý kết quả |
+|---|---|---|
+| A1 | Checklist thiết bị thật: [DEVICE_QA_CHECKLIST](DEVICE_QA_CHECKLIST.md), iPhone + Android | Sửa lỗi tìm được; ghi bằng chứng |
+| A2 | Diễn tập khôi phục lần 1 và 2 ([ACCOUNT_OPERATIONS §3](ACCOUNT_OPERATIONS.md)); chạy `scripts/db_capacity.sql`; xem trang Usage | Ghi số liệu; đóng các mục mở ở [CLOUD_DEFAULT_PLAN §5](CLOUD_DEFAULT_PLAN.md) |
+
+## Bước 3 — Độ bền dữ liệu (agent; song song bước 2)
+| # | Việc | Tiêu chí xong |
+|---|---|---|
+| B3 | Kiểm thử ngoại tuyến và xung đột đồng bộ: mất mạng giữa buổi tập, hai thiết bị cùng sửa một mục ([DATA-07], [DATA-08]) | Kịch bản Playwright offline → online; xung đột có giao diện giải quyết; không mất dữ liệu |
+| B4 | Đo tốc độ tăng của `pickleup_private.sync_changes`; ADR cách dọn nhật ký | Có số đo từ báo cáo dung lượng (cần A2); **chỉ triển khai khi số liệu cho thấy cần** |
+| B5 | Nhập lại tệp "Tải toàn bộ dữ liệu tài khoản" | Xem trước, xác nhận, idempotent, theo CAS; test với dữ liệu cũ và dữ liệu lỗi |
+
+## Bước 4 — Video, chỉ khi có clip
+| # | Việc | Điều kiện |
+|---|---|---|
+| A3 → `ready-v2` | 30–50 clip tư thế chuẩn bị có nhãn | Đủ 4 điều kiện ở [VIDEO_CALIBRATION §4](VIDEO_CALIBRATION.md) |
+| A4 → `serve-v1` hoặc dừng | ≥ 30 cú giao volley quay 60 fps, có nhãn | Theo bảng tiêu chí ở [VIDEO_SERVE_SPIKE](VIDEO_SERVE_SPIKE.md) |
+
+## Bước 5 — Nội dung
+| # | Việc |
+|---|---|
+| A5 | HLV người duyệt 40 bài 4.0–5.0 và các ngưỡng 11/14/16. Agent sửa theo góp ý và bỏ nhãn "chưa HLV duyệt" ở phần đã duyệt. |
+
+## Bước 6 — Hạ tầng CI (owner cần sửa ruleset)
+| # | Việc |
+|---|---|
+| B6 | Chia job responsive thành 2 shard; gate-guard thành "Require workflows to pass" của ruleset (YAML lấy từ `main`, khép lại đánh đổi của [ADR-0009](decisions/0009-gate-guard-pull-request.md)). Đo thời gian trước và sau. |
+
+## Cần owner quyết trước (mỗi việc một ADR)
+- **C1** Nhắc tập bằng Web Push: thêm máy chủ gửi thông báo (thay đổi kiến trúc, vẫn 0 USD).
+- **C2** HLV xem tiến bộ học viên: chia sẻ dữ liệu giữa tài khoản, cần mô hình đe dọa và RLS mới.
+- **C3** Thống kê ẩn danh có xin đồng ý, để hiệu chỉnh ngưỡng bằng dữ liệu nhiều người.
+- **C4** Nâng gói Supabase khi báo cáo dung lượng chạm 70% (chi phí).

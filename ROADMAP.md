@@ -1,8 +1,20 @@
 # PICKLEUP — PRODUCT ROADMAP
 
-**Hiện hành (05/12/2026):** V5.40.2 trên `main`; G6 báo cáo dung lượng (#94) đã merge. V5.41.0 (G6: tải toàn bộ dữ liệu tài khoản) đang PR. Lịch sử từng bản: [CHANGELOG.md](CHANGELOG.md).
+**Hiện hành (05/12/2026):** V5.41.0 trên `main` (G1–G6 xong phần mã, CI sau merge sạch). Lịch sử từng bản: [CHANGELOG.md](CHANGELOG.md).
 
-## Kế hoạch 12/2026 – 05/2027
+## Lộ trình tiếp theo
+Sắp theo thứ tự ưu tiên, không gắn thời gian: [docs/PLAN_NEXT.md](docs/PLAN_NEXT.md).
+
+1. **Làm ngay:** B1 nâng `supabase-js` (đang làm), B2 báo lỗi tại máy.
+2. **Chứng cứ thật (owner):** A1 thiết bị thật, A2 diễn tập khôi phục và dung lượng.
+3. **Độ bền dữ liệu:** B3 ngoại tuyến và xung đột, B4 dọn nhật ký đồng bộ (theo số đo), B5 nhập lại dữ liệu tài khoản.
+4. **Video khi có clip:** `ready-v2`, `serve-v1` hoặc dừng.
+5. **Nội dung:** HLV duyệt.
+6. **CI:** shard, gate-guard thành workflow bắt buộc.
+
+Cần owner quyết: Web Push, HLV xem tiến bộ, thống kê ẩn danh, nâng gói.
+
+## Kế hoạch 12/2026 – 05/2027 (G1–G6: xong phần mã)
 Chi tiết, tiêu chí xong và việc của owner: [docs/PLAN_2026-12_2027-05.md](docs/PLAN_2026-12_2027-05.md). Trình tự (owner yêu cầu đưa "Gọn và nhanh" lên đầu, 29/11/2026):
 
 | Giai đoạn | Nội dung |
