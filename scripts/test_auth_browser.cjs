@@ -144,6 +144,15 @@ async function deleteAccountUI(browser,name,host){
   const owner=(await canonical(page)).owner;assert.equal(/^[a-f0-9-]{36}$/.test(owner),true);
   assert.equal(dbProof("select count(*)::text from public.user_preferences where user_id='"+owner+"'::uuid"),'1');
   await videoStoreUI(page,name,host,owner);
+  // V5.41 (plan G6): the signed-in user downloads everything the account has on the server.
+  phase=name+':account_export';
+  const [download]=await Promise.all([page.waitForEvent('download'),page.locator('[data-export-run]').click()]);
+  const exported=JSON.parse(require('node:fs').readFileSync(await download.path(),'utf8'));
+  assert.equal(exported.kind,'account-export');assert.equal(exported.account.id,owner);
+  assert.equal(exported.counts.user_preferences,1);assert.equal(exported.videoAnalyses.length,1);
+  assert.equal(Object.values(exported.data).flat().every(row=>row.user_id===owner),true);
+  assert.doesNotMatch(JSON.stringify(exported),/access_token|refresh_token/);
+  await hasText(page,'[data-export-status]','Đã tạo tệp');
   phase=name+':delete_ui_phrase_gate';await page.locator('[data-account-delete] summary').click();
   const seen=await mailIds(email);await until(()=>page.locator('[data-delete-send]').isEnabled(),70000);await page.locator('[data-delete-send]').click();await hasText(page,'[data-delete-status]','Mã xác nhận xóa đã được gửi');
   const code=await newOtp(email,seen);await page.locator('[data-delete-otp]').fill(code);await page.locator('[data-delete-phrase]').fill('xoa');assert.equal(await page.locator('[data-delete-confirm]').isDisabled(),true);
@@ -154,7 +163,7 @@ async function deleteAccountUI(browser,name,host){
   assert.equal(dbProof("select (select count(*) from public.user_preferences where user_id='"+owner+"'::uuid)+(select count(*) from pickleup_private.sync_changes where user_id='"+owner+"'::uuid)+(select count(*) from pickleup_private.sync_heads where user_id='"+owner+"'::uuid)"),'0');
   assert.equal(dbProof("select count(*)::text from public.video_analyses where user_id='"+owner+"'::uuid"),'0');
   assert.equal(host.state.rpc.filter(r=>r.name==='delete_own_account').length>=1,true);
-  process.stdout.write('PASS '+name+': video summaries saved, listed after reload and deleted through the real RPCs (offline sends nothing); self-service deletion with real second OTP, phrase gate, own Auth user and server rows incl. video summaries removed, local session cleared\n');
+  process.stdout.write('PASS '+name+': video summaries saved, listed after reload and deleted through the real RPCs (offline sends nothing); account export downloads own rows only; self-service deletion with real second OTP, phrase gate, own Auth user and server rows incl. video summaries removed, local session cleared\n');
  }finally{await context.close()}
 }
 async function purgeProductUI(browser,name,host){

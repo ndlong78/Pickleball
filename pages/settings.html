@@ -144,6 +144,12 @@
 </form>
 <button type="button" data-private hidden>Kiểm tra truy cập dữ liệu riêng</button>
 <button type="button" data-logout hidden>Đăng xuất trên trình duyệt này</button>
+<div id="accountExport" class="account-export" hidden>
+<h4>Tải toàn bộ dữ liệu tài khoản</h4>
+<p class="sub">Đọc mọi dữ liệu tập của tài khoản trên máy chủ (mục tiêu, check-in, điểm, đánh giá, nhật ký, trận đấu, giáo án, số đo video) và lưu thành một tệp JSON trên thiết bị này. Cần mạng. Tệp chứa dữ liệu riêng tư; đây là bản sao để lưu giữ, chưa nhập lại được.</p>
+<button type="button" data-export-run>Tải toàn bộ dữ liệu tài khoản (JSON)</button>
+<p class="sub" data-export-status aria-live="polite"></p>
+</div>
 <details data-account-delete hidden><summary>Xóa tài khoản</summary>
 <p><strong>Xóa vĩnh viễn</strong> tài khoản đang đăng nhập cùng mục tiêu, check-in, điểm, đánh giá, nhật ký, trận đấu và giáo án trên máy chủ. Thay đổi chưa đồng bộ trên máy này sẽ mất. Không hoàn tác được; đăng ký lại bằng cùng email sẽ là tài khoản mới, trống.</p>
 <ol><li>Bấm gửi mã: mã được gửi tới email của tài khoản.</li><li>Nhập mã trong 10 phút và gõ <strong>XÓA TÀI KHOẢN</strong>.</li><li>Bấm xóa vĩnh viễn.</li></ol>
