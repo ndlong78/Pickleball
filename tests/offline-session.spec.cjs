@@ -40,6 +40,8 @@ test('expired token offline: the check-in is kept on the device at once and sent
  const {server,net,log}=await setup(context);
  await page.goto(origin+'/?page=journey');
  await expect.poll(()=>view(page)).toEqual({mode:'account',owner:A});
+ // Check-in opens only after the first account read has confirmed the time zone; cut the network after that.
+ await expect(page.locator('#jDone')).toBeEnabled();
  await checkIn(page,30);
  await expect.poll(()=>checkins(server).map(r=>r.minutes)).toEqual([30]);
  const before=await legacy(page);
@@ -78,6 +80,8 @@ test('expired token offline, then the refresh token is refused online: signed ou
  const {server,net,log}=await setup(context);
  await page.goto(origin+'/?page=journey');
  await expect.poll(()=>view(page)).toEqual({mode:'account',owner:A});
+ // Check-in opens only after the first account read has confirmed the time zone; cut the network after that.
+ await expect(page.locator('#jDone')).toBeEnabled();
  await goOffline(page,net,now()-60);
  await page.reload();
  await expect.poll(()=>view(page),{timeout:5000}).toEqual({mode:'account',owner:A});
