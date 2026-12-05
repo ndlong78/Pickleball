@@ -1,6 +1,6 @@
 # PICKLEUP — PRODUCT ROADMAP
 
-**Hiện hành (04/12/2026):** V5.40.2 trên `main` (#92: bước "Đăng nhập để lưu" trong Hành trình; #91: WCAG 2.1 AA, test axe; #90: xu hướng số đo video, `video:eval`, gate-guard trên `pull_request`). G5: spike phân tích giao bóng (không đổi app) đang PR. Lịch sử từng bản: [CHANGELOG.md](CHANGELOG.md).
+**Hiện hành (05/12/2026):** V5.40.2 trên `main`; G6 báo cáo dung lượng (#94) đã merge. V5.41.0 (G6: tải toàn bộ dữ liệu tài khoản) đang PR. Lịch sử từng bản: [CHANGELOG.md](CHANGELOG.md).
 
 ## Kế hoạch 12/2026 – 05/2027
 Chi tiết, tiêu chí xong và việc của owner: [docs/PLAN_2026-12_2027-05.md](docs/PLAN_2026-12_2027-05.md). Trình tự (owner yêu cầu đưa "Gọn và nhanh" lên đầu, 29/11/2026):
