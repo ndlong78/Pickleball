@@ -126,3 +126,12 @@ Mẫu bắt buộc (`tests/agent-harness.test.js` kiểm tra đủ các trườn
 - **Nguồn:** PR #90, run 47347909950, 47351725810, ADR-0009.
 - **Trạng thái:** active
 
+## LL-015: Trên WebKit, tải lại trang làm mọi preload đang tải bắn sự kiện `error`
+- **Triệu chứng:** PR #98 (B2, run 47501108231), WebKit `app-info.spec.cjs` "B2 an uncaught error…" flaky: mong 2 lỗi trong nhật ký, nhận 20 (đúng mức tối đa). Chromium pass. Lần chạy lại pass.
+- **Nguyên nhân gốc:** trang Hành trình gắn khoảng 20 `<link rel=preload>` cho module. Test gọi `reload()` khi chúng còn đang tải. WebKit hủy các lần tải đó và phát `error` ở capture phase. Bộ ghi lỗi coi đó là "lỗi tải tệp", lấp đầy 20 chỗ và đẩy mất lỗi thật. Người dùng tải lại nhanh cũng gặp đúng nhiễu này, không chỉ trong test.
+- **Phòng ngừa:** bộ ghi lỗi không ghi lỗi preload/prefetch (chỉ là gợi ý; tệp hỏng thật thì thẻ dùng nó sẽ báo). Lỗi tải tệp và promise bị từ chối được giữ 0,8 giây; nếu `pagehide` xảy ra trong lúc đó thì bỏ, bất kể trình duyệt hủy tải trước hay sau `pagehide`. Lỗi JS chưa bắt vẫn ghi ngay. Không xử lý bằng retry hay nới assertion: test vẫn đòi đúng 2 mục.
+- **Kiểm chứng:**
+  - `tests/error-log.test.js` "cancelled preloads and anything after pagehide…";
+  - `tests/app-info.spec.cjs` "loads cancelled by a reload…" giữ module của Hành trình bằng `page.route` rồi tải lại. Trên Chromium cục bộ test pass cả khi bỏ bản sửa (Chromium không phát lỗi này), nên kiểm chứng thật nằm ở job WebKit của CI.
+- **Nguồn:** PR #98, run 47501108231 (`038d44b`).
+- **Trạng thái:** active

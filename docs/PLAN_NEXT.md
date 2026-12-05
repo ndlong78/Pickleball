@@ -15,8 +15,8 @@ Ký hiệu:
 ## Bước 1 — Làm ngay, không phụ thuộc
 | # | Việc | Vì sao | Tiêu chí xong | Trạng thái |
 |---|---|---|---|---|
-| B1 | Nâng `@supabase/supabase-js` từ 2.57.4 lên bản ổn định mới | Thư viện đăng nhập/đồng bộ, đang chậm khoảng 60 bản | Build lại `vendor/supabase.js`; CI backend xanh (OTP thật, refresh, đổi tài khoản, đồng bộ) trên Chromium + WebKit; owner thử đăng nhập trên điện thoại | đang làm |
-| B2 | Báo lỗi tại máy: Dữ liệu → "Sao chép báo cáo lỗi" (các lỗi JS gần nhất) | A1 cần log, không chỉ ảnh chụp | Không chứa email, token hay dữ liệu tập; có test | chưa |
+| B1 | Nâng `@supabase/supabase-js` từ 2.57.4 lên bản ổn định mới | Thư viện đăng nhập/đồng bộ, đang chậm khoảng 60 bản | Build lại `vendor/supabase.js`; CI backend xanh (OTP thật, refresh, đổi tài khoản, đồng bộ) trên Chromium + WebKit; owner thử đăng nhập trên điện thoại | **xong**: V5.41.1 (#97); OTP thật Chromium + WebKit; owner đã đăng nhập lại được |
+| B2 | Báo lỗi tại máy: Dữ liệu → "Sao chép báo cáo lỗi" (các lỗi JS gần nhất) | A1 cần log, không chỉ ảnh chụp | Không chứa email, token hay dữ liệu tập; có test | đang PR (V5.41.2) |
 
 ## Bước 2 — Chứng cứ thật (owner; nên bắt đầu sau B2)
 | # | Việc | Agent xử lý kết quả |

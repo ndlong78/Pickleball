@@ -6,7 +6,9 @@ Bản mới nhất đứng đầu. Mỗi bản phát hành thêm một mục ở
 
 ## Các bản phát hành (V5.15 trở đi)
 
-**V5.41.1 — 05/12/2026 (đang PR):** Nâng thư viện đăng nhập/đồng bộ @supabase/supabase-js 2.57.4 → 2.119.2 (B1, [PLAN_NEXT](docs/PLAN_NEXT.md)): build lại `vendor/supabase.js` từ `dist/index.mjs` (bố cục gói mới). Không đổi hành vi. Bundle nạp khi cần Auth tăng 34 KB → 61 KB gzip.
+**V5.41.2 — 05/12/2026 (đang PR):** Báo lỗi tại máy (B2): Dữ liệu → Thông tin ứng dụng có thêm "Lỗi gần đây" và nút "Sao chép báo cáo lỗi" (các lỗi JS gần nhất của tab, đã lược email/mã/khóa, không gửi đi đâu). Bộ ghi lỗi `modules/error-log.js` nạp sớm trong shell, lưu tối đa 20 mục trong `sessionStorage` của tab (`pickleup_error_log_v1`), không thuộc sao lưu/đồng bộ/tài khoản. Không ghi lỗi preload bị hủy và lỗi sinh ra khi trang đang rời đi (LL-015).
+
+**V5.41.1 — 05/12/2026 (đã phát hành, #97):** Nâng thư viện đăng nhập/đồng bộ @supabase/supabase-js 2.57.4 → 2.119.2 (B1, [PLAN_NEXT](docs/PLAN_NEXT.md)): build lại `vendor/supabase.js` từ `dist/index.mjs` (bố cục gói mới). Không đổi hành vi. Bundle nạp khi cần Auth tăng 34 KB → 61 KB gzip.
 
 **V5.41.0 — 05/12/2026 (đã phát hành, #95):** Tải toàn bộ dữ liệu tài khoản: nút trong Dữ liệu → Tài khoản đọc mọi dữ liệu tập trên máy chủ (cả số đo video) và lưu thành một tệp JSON trên thiết bị (G6) [Release notes](docs/releases/RELEASE_V5.41.0.md).
 
