@@ -112,3 +112,68 @@ test('videoRpc reaches only the three video RPCs with the pinned owner token',as
   assert.deepEqual(calls.map(c=>[c.method,c.token]),[['record_video_analysis','fixture-A'],['list_video_analyses','fixture-A'],['delete_video_analysis','fixture-A']]);
  }finally{adapter.destroy()}
 });
+
+// ADR-0010 offline hold: an expired session that cannot be refreshed for lack of network keeps the device-stored owner.
+const OA='11111111-1111-4111-8111-111111111111',OB='22222222-2222-4222-8222-222222222222';
+const netError=()=>Object.assign(new Error('Failed to fetch'),{name:'AuthRetryableFetchError',status:0});
+function offlineFixture({stored=OA,first={data:{session:null},error:netError()}}={}){
+ let event;const calls=[];let next=first;
+ const client={auth:{onAuthStateChange(fn){event=fn;return {data:{subscription:{unsubscribe(){}}}}},getSession:async()=>{calls.push('getSession');const r=next;return r}},rpc(){calls.push('rpc');return {abortSignal:async()=>({data:{status:'ok'}})}}};
+ const transport=async()=>{calls.push('transport');return {status:'ok'}};
+ const adapter=createAuthAdapter(client,{rpcTransport:transport,storedIdentity:()=>stored?{id:stored,email:'fixture@example.invalid'}:null});
+ const states=[];adapter.subscribe(s=>states.push(s));
+ return {adapter,states,calls,event:(...a)=>event(...a),setStored:v=>stored=v,next:v=>next=v};
+}
+const tick=ms=>new Promise(r=>setTimeout(r,ms));
+test('offline start with an expired token keeps the stored owner for on-device work and sends nothing',async()=>{
+ const f=offlineFixture();const a=f.adapter;try{
+  f.event('INITIAL_SESSION',null);await a.ready;
+  const s=f.states.at(-1);assert.equal(s.status,'authenticated');assert.equal(s.user.id,OA);assert.equal(s.offline,true);assert.equal(s.error,null);
+  assert.ok(!f.states.some(x=>x.status==='guest'),'never flickers to guest');
+  assert.equal((await a.syncRpc(OA,'apply_sync_operation',{})).status,'network_error');
+  assert.equal((await a.privateRead()).status,'network_error');
+  assert.ok(!f.calls.includes('transport')&&!f.calls.includes('rpc'),'no token-bearing request while held');
+  f.event('TOKEN_REFRESHED',{user:{id:OA,email:'fixture@example.invalid'},access_token:'fresh',expires_at:Math.floor(Date.now()/1000)+3600});
+  const back=f.states.at(-1);assert.equal(back.status,'authenticated');assert.equal(back.offline,false);
+  assert.equal((await a.syncRpc(OA,'apply_sync_operation',{})).status,'ok');
+ }finally{a.destroy()}
+});
+test('offline hold ends on SIGNED_OUT and on a definitive refresh failure; a non-network start error still signs out',async()=>{
+ const f=offlineFixture();try{await f.adapter.ready;assert.equal(f.states.at(-1).offline,true);f.event('SIGNED_OUT',null);assert.equal(f.states.at(-1).status,'guest')}finally{f.adapter.destroy()}
+ const g=offlineFixture();try{await g.adapter.ready;g.next({data:{session:null},error:Object.assign(new Error('Invalid Refresh Token'),{name:'AuthApiError',status:400})});
+  assert.equal((await g.adapter.privateRead()).status,'network_error');await tick(10);assert.equal(g.states.at(-1).status,'guest')}finally{g.adapter.destroy()}
+ const h=offlineFixture({first:{data:{session:null},error:Object.assign(new Error('Invalid Refresh Token'),{name:'AuthApiError',status:400})}});
+ try{await h.adapter.ready;const s=h.states.at(-1);assert.equal(s.status,'guest');assert.match(s.error,/đăng nhập lại/)}finally{h.adapter.destroy()}
+});
+test('without a stored session, or with another account stored, nothing is held',async()=>{
+ const f=offlineFixture({stored:null});try{await f.adapter.ready;assert.equal(f.states.at(-1).status,'guest')}finally{f.adapter.destroy()}
+ const g=offlineFixture({first:{data:{session:null}}});try{await g.adapter.ready;
+  g.event('SIGNED_IN',{user:{id:OA},access_token:'a',expires_at:Math.floor(Date.now()/1000)-1});g.setStored(OB);await tick(1100);
+  assert.equal(g.states.at(-1).status,'guest','never switches to a different stored account');assert.ok(!g.states.some(s=>s.user?.id===OB))}finally{g.adapter.destroy()}
+});
+test('an online session that expires is held, refreshed, and resumes with the new token',async()=>{
+ const f=offlineFixture({first:{data:{session:null}}});try{await f.adapter.ready;
+  f.event('SIGNED_IN',{user:{id:OA,email:'fixture@example.invalid'},access_token:'old',expires_at:Math.floor(Date.now()/1000)-1});
+  f.next({data:{session:{user:{id:OA,email:'fixture@example.invalid'},access_token:'new',expires_at:Math.floor(Date.now()/1000)+3600}}});
+  await tick(1100);await tick(10);
+  const s=f.states.at(-1);assert.equal(s.status,'authenticated');assert.equal(s.offline,false);assert.ok(f.states.some(x=>x.offline===true));
+ }finally{f.adapter.destroy()}
+});
+test('stored identity is read only from a well-formed SDK session',()=>{
+ const {readStoredIdentity}=require('../modules/auth-adapter.js');
+ const store=v=>({getItem:()=>v});
+ assert.deepEqual(readStoredIdentity(store(JSON.stringify({refresh_token:'r',expires_at:1700000000,user:{id:OA,email:'e@x.y'}})),'k'),{id:OA,email:'e@x.y',expiresAt:1700000000});
+ for(const bad of [null,'{bad',JSON.stringify({user:{id:OA}}),JSON.stringify({refresh_token:'r',user:{id:'not-a-uuid'}}),JSON.stringify({refresh_token:'',user:{id:OA}}),JSON.stringify([])])assert.equal(readStoredIdentity(store(bad),'k'),null);
+ assert.equal(readStoredIdentity({getItem(){throw Error('blocked')}},'k'),null);
+});
+test('a stored session that already expired is held at once, before the SDK finishes its slow offline refresh',async()=>{
+ let event,finish;const client={auth:{onAuthStateChange(fn){event=fn;return {data:{subscription:{unsubscribe(){}}}}},getSession:()=>new Promise(r=>finish=r)}};
+ const a=createAuthAdapter(client,{storedIdentity:()=>({id:OA,email:'fixture@example.invalid',expiresAt:Math.floor(Date.now()/1000)-60})});
+ let state;a.subscribe(s=>state=s);
+ try{
+  assert.equal(state.status,'authenticated');assert.equal(state.offline,true);
+  event('INITIAL_SESSION',null);assert.equal(state.status,'authenticated','late null INITIAL_SESSION ignored while held');
+  finish({data:{session:{user:{id:OA,email:'fixture@example.invalid'},access_token:'new',expires_at:Math.floor(Date.now()/1000)+3600}}});await a.ready;
+  assert.equal(state.offline,false);assert.equal(state.user.id,OA);
+ }finally{a.destroy()}
+});

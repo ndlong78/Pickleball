@@ -19,3 +19,4 @@ Quy ước:
 | [0007](0007-video-analysis-store.md) | Kho số đo phân tích video: bảng và RPC riêng, ngoài log đồng bộ | active | 28/11/2026 |
 | [0008](0008-versioning-cadence.md) | Nhịp đánh phiên bản (MINOR chỉ cho tính năng người dùng thấy) và release notes ở docs/releases | active | 29/11/2026 |
 | [0009](0009-gate-guard-pull-request.md) | Gate guard chạy trên `pull_request` vì GitHub chặn `pull_request_target` mặc định | active | 04/12/2026 |
+| [0010](0010-offline-session-hold.md) | Giữ phiên khi ngoại tuyến: token hết hạn không làm mất quyền lưu trên sân | active | 05/12/2026 |

@@ -1,13 +1,13 @@
 # PICKLEUP — PRODUCT ROADMAP
 
-**Hiện hành (05/12/2026):** V5.41.1 trên `main` (B1 nâng supabase-js xong, owner đã đăng nhập lại được); V5.41.2 (B2: báo lỗi tại máy) đang PR. Lịch sử từng bản: [CHANGELOG.md](CHANGELOG.md).
+**Hiện hành (05/12/2026):** V5.41.2 trên `main` (B1 nâng supabase-js, B2 báo lỗi tại máy); V5.41.3 (B3: giữ phiên khi ngoại tuyến) đang PR. Lịch sử từng bản: [CHANGELOG.md](CHANGELOG.md).
 
 ## Lộ trình tiếp theo
 Sắp theo thứ tự ưu tiên, không gắn thời gian: [docs/PLAN_NEXT.md](docs/PLAN_NEXT.md).
 
-1. **Làm ngay:** B1 nâng `supabase-js` (xong, V5.41.1), B2 báo lỗi tại máy (đang PR).
+1. **Làm ngay:** B1 nâng `supabase-js` (xong, V5.41.1), B2 báo lỗi tại máy (xong, V5.41.2).
 2. **Chứng cứ thật (owner):** A1 thiết bị thật, A2 diễn tập khôi phục và dung lượng.
-3. **Độ bền dữ liệu:** B3 ngoại tuyến và xung đột, B4 dọn nhật ký đồng bộ (theo số đo), B5 nhập lại dữ liệu tài khoản.
+3. **Độ bền dữ liệu:** B3 ngoại tuyến và xung đột (đang PR: sửa lỗi token hết hạn khi ngoại tuyến), B4 dọn nhật ký đồng bộ (theo số đo), B5 nhập lại dữ liệu tài khoản.
 4. **Video khi có clip:** `ready-v2`, `serve-v1` hoặc dừng.
 5. **Nội dung:** HLV duyệt.
 6. **CI:** shard, gate-guard thành workflow bắt buộc.

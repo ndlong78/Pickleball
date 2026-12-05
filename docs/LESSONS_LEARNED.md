@@ -135,3 +135,11 @@ Mẫu bắt buộc (`tests/agent-harness.test.js` kiểm tra đủ các trườn
   - `tests/app-info.spec.cjs` "loads cancelled by a reload…" giữ module của Hành trình bằng `page.route` rồi tải lại. Trên Chromium cục bộ test pass cả khi bỏ bản sửa (Chromium không phát lỗi này), nên kiểm chứng thật nằm ở job WebKit của CI.
 - **Nguồn:** PR #98, run 47501108231 (`038d44b`).
 - **Trạng thái:** active
+
+## LL-016: Token hết hạn khi ngoại tuyến bị coi là đăng xuất; test giả Auth không bao giờ thấy
+- **Triệu chứng:** thử nghiệm B3 (SDK thật, GoTrue mô phỏng, mạng cắt, phiên lưu hết hạn 60 giây): trang Hành trình treo `loading` khoảng 26 giây, nút bị khóa, rồi báo "Cần đăng nhập để lưu". Khi ngoại tuyến không đăng nhập được, nên người tập không ghi được buổi tập ở sân. Token còn hạn thì lưu bình thường.
+- **Nguyên nhân gốc:** adapter coi "hết hạn" là "đã đăng xuất" (`expiryTimer` → `accept(null)`, `getSession()` lỗi → guest). Không phân biệt refresh **không làm được vì mạng** với refresh **bị từ chối**. Mọi spec account dùng adapter giả luôn trả `authenticated`, nên vòng đời token không được kiểm cùng chế độ offline. Spec SDK thật chỉ kiểm khi có mạng.
+- **Phòng ngừa:** mọi trạng thái Auth phải được kiểm trong cả hai điều kiện mạng, bằng SDK thật, khi thay đổi adapter hoặc luồng offline. Phân biệt lỗi mạng (tạm dừng, giữ owner) với lỗi Auth dứt khoát (đăng xuất). `ready` không được chờ một thao tác mạng có retry dài khi đã có câu trả lời cục bộ. Quyết định: [ADR-0010](decisions/0010-offline-session-hold.md).
+- **Kiểm chứng:** `tests/offline-session.spec.cjs` fail khi bỏ bản sửa (treo `loading` quá 5 giây) và pass khi có. `tests/auth-adapter.test.js` có 7 ca giữ phiên.
+- **Nguồn:** B3 trong [PLAN_NEXT](PLAN_NEXT.md), bản sửa V5.41.3.
+- **Trạng thái:** active

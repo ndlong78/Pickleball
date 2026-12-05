@@ -37,6 +37,7 @@ Mục G2 trong [kế hoạch 12/2026–05/2027](PLAN_2026-12_2027-05.md). Playwr
 | B5 | Mở cùng tài khoản trên thiết bị thứ hai | Thấy mục tiêu và check-in từ thiết bị đầu |
 | B6 | Đăng xuất A, đăng nhập B | Không thấy dữ liệu của A ở bất kỳ trang nào |
 | B7 | (Nếu máy có dữ liệu cũ từ trước khi có tài khoản) | Được **mời** nhập, có xem trước; không tự nhập |
+| B8 | (Từ V5.41.3) Đã đăng nhập, bật chế độ máy bay **hơn 1 giờ** (hoặc qua đêm), đóng hẳn rồi mở lại ứng dụng; check-in ở Hành trình; tắt chế độ máy bay | Mở được ngay, không treo; Dữ liệu → Tài khoản ghi "đang ngoại tuyến"; check-in "chờ đồng bộ", rồi tự gửi khi có mạng; không phải đăng nhập lại |
 
 ## C. Luồng tập (Hành trình 6 bước)
 | ID | Thao tác | Kết quả mong đợi |

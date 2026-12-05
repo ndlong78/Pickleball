@@ -16,7 +16,7 @@ Ký hiệu:
 | # | Việc | Vì sao | Tiêu chí xong | Trạng thái |
 |---|---|---|---|---|
 | B1 | Nâng `@supabase/supabase-js` từ 2.57.4 lên bản ổn định mới | Thư viện đăng nhập/đồng bộ, đang chậm khoảng 60 bản | Build lại `vendor/supabase.js`; CI backend xanh (OTP thật, refresh, đổi tài khoản, đồng bộ) trên Chromium + WebKit; owner thử đăng nhập trên điện thoại | **xong**: V5.41.1 (#97); OTP thật Chromium + WebKit; owner đã đăng nhập lại được |
-| B2 | Báo lỗi tại máy: Dữ liệu → "Sao chép báo cáo lỗi" (các lỗi JS gần nhất) | A1 cần log, không chỉ ảnh chụp | Không chứa email, token hay dữ liệu tập; có test | đang PR (V5.41.2) |
+| B2 | Báo lỗi tại máy: Dữ liệu → "Sao chép báo cáo lỗi" (các lỗi JS gần nhất) | A1 cần log, không chỉ ảnh chụp | Không chứa email, token hay dữ liệu tập; có test | **xong**: V5.41.2 (#98) |
 
 ## Bước 2 — Chứng cứ thật (owner; nên bắt đầu sau B2)
 | # | Việc | Agent xử lý kết quả |
@@ -30,6 +30,19 @@ Ký hiệu:
 | B3 | Kiểm thử ngoại tuyến và xung đột đồng bộ: mất mạng giữa buổi tập, hai thiết bị cùng sửa một mục ([DATA-07], [DATA-08]) | Kịch bản Playwright offline → online; xung đột có giao diện giải quyết; không mất dữ liệu |
 | B4 | Đo tốc độ tăng của `pickleup_private.sync_changes`; ADR cách dọn nhật ký | Có số đo từ báo cáo dung lượng (cần A2); **chỉ triển khai khi số liệu cho thấy cần** |
 | B5 | Nhập lại tệp "Tải toàn bộ dữ liệu tài khoản" | Xem trước, xác nhận, idempotent, theo CAS; test với dữ liệu cũ và dữ liệu lỗi |
+
+**Tiến độ B3 (V5.41.3, đang PR):**
+- **Rà phủ kiểm thử.** Đã có sẵn:
+  - `sync-ui.spec` "two devices show both conflict versions and archive the user decision" (hai thiết bị sửa cùng mục → giao diện xung đột);
+  - "offline edit, reload and lost-ack replay never duplicate";
+  - xung đột thật với máy chủ trong `test_auth_browser` (Chromium + WebKit).
+- **Chỗ hở tìm được:** các spec tài khoản đều dùng Auth giả luôn "đã đăng nhập", nên chưa ai kiểm **token hết hạn khi ngoại tuyến**. Thử bằng SDK thật thì thấy trang treo khoảng 26 giây rồi đòi đăng nhập. Nghĩa là ở sân không có sóng, nếu lần cuối có mạng đã quá 1 giờ thì không ghi được buổi tập.
+- **Đã sửa:** [ADR-0010](decisions/0010-offline-session-hold.md), LL-016.
+- **Spec mới:** `tests/offline-session.spec.cjs` với SDK thật:
+  - lưu được ngay khi ngoại tuyến;
+  - có mạng lại thì gửi đúng một lần;
+  - refresh bị từ chối thì đăng xuất, không gửi.
+- **Còn lại:** kiểm trên thiết bị thật (A1, mục B8 của checklist). Ngoại tuyến khi service worker phục vụ đã có ở `v50-journey` (chế độ khách).
 
 ## Bước 4 — Video, chỉ khi có clip
 | # | Việc | Điều kiện |

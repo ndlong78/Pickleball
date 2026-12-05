@@ -1,10 +1,10 @@
 /* PickleUp V3.5 — small offline shell + on-demand cache for visited pages.
    Page-specific JS/CSS is cached only when the user opens that page. */
-const CACHE="pickleup-shell-v5-41-2-stable";
+const CACHE="pickleup-shell-v5-41-3-stable";
 const SHELL=[
- "./","./index.html","./responsive.css?v=5.41.2",
- "./modules/error-log.js?v=5.41.2","./modules/legacy-storage.js?v=5.41.2","./modules/page-layout.css?v=5.41.2","./modules/page-catalog.js?v=5.41.2","./modules/page-loader.js?v=5.41.2",
- "./modules/web-vitals.js?v=5.41.2","./modules/page-router.js?v=5.41.2","./mobile-ui.js?v=5.41.2","./modules/pwa-client.js?v=5.41.2",
+ "./","./index.html","./responsive.css?v=5.41.3",
+ "./modules/error-log.js?v=5.41.3","./modules/legacy-storage.js?v=5.41.3","./modules/page-layout.css?v=5.41.3","./modules/page-catalog.js?v=5.41.3","./modules/page-loader.js?v=5.41.3",
+ "./modules/web-vitals.js?v=5.41.3","./modules/page-router.js?v=5.41.3","./mobile-ui.js?v=5.41.3","./modules/pwa-client.js?v=5.41.3",
  "./manifest.webmanifest","./icons/icon.svg","./icons/icon-192.png","./icons/icon-512.png"
 ];
 self.addEventListener("install",event=>{
