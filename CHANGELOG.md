@@ -6,7 +6,9 @@ Bản mới nhất đứng đầu. Mỗi bản phát hành thêm một mục ở
 
 ## Các bản phát hành (V5.15 trở đi)
 
-**V5.43.0 — 06/12/2026 (đang PR):** Học viện: nút "Xem hình động" cho cả 120 bài (H1, [ADR-0013](docs/decisions/0013-lesson-animation.md)) — sơ đồ sân chuyển động từng bước với vị trí người chơi, đường bóng, điểm nảy và vùng mục tiêu (cùng chỗ với sơ đồ tĩnh), phụ đề là 3 điểm cần nhớ. Đúng luật (giao chéo, nảy trước khi trả, volley ngoài kitchen), chạy offline, có chế độ giảm chuyển động. [Release notes](docs/releases/RELEASE_V5.43.0.md)
+**V5.43.1 — 06/12/2026 (đang PR):** Xuất video MP4 sơ đồ sân cho 120 bài Học viện (1280×720, ~35–45 giây, tiêu đề + phụ đề tiếng Việt, câu lưu ý; bài 4.0–5.0 ghi chưa có HLV người duyệt) và kịch bản quay người thật cho từng bài: `scripts/render-lesson-videos.cjs`, workflow thủ công `lesson-videos` (không secret, chỉ tạo artifact). Hình do chính mã hình động của app vẽ (thêm `seek`), không đổi hành vi trong app. Hướng dẫn đăng YouTube/gắn CMS: [LESSON_VIDEOS](docs/LESSON_VIDEOS.md).
+
+**V5.43.0 — 06/12/2026 (đã phát hành, #103):** Học viện: nút "Xem hình động" cho cả 120 bài (H1, [ADR-0013](docs/decisions/0013-lesson-animation.md)) — sơ đồ sân chuyển động từng bước với vị trí người chơi, đường bóng, điểm nảy và vùng mục tiêu (cùng chỗ với sơ đồ tĩnh), phụ đề là 3 điểm cần nhớ. Đúng luật (giao chéo, nảy trước khi trả, volley ngoài kitchen), chạy offline, có chế độ giảm chuyển động. [Release notes](docs/releases/RELEASE_V5.43.0.md)
 
 **V5.42.0 — 06/12/2026 (đã phát hành, #101):** Nhập lại tệp "Tải toàn bộ dữ liệu tài khoản" (B5, [ADR-0012](docs/decisions/0012-account-reimport.md)): Dữ liệu → Tài khoản → chọn tệp, xem trước, xác nhận; chỉ thêm bản ghi tài khoản đang thiếu, không ghi đè, không khôi phục bản ghi đã xóa, nhập lại không tạo bản trùng. Dùng bộ nhập nguyên tử sẵn có, không đổi backend. [Release notes](docs/releases/RELEASE_V5.42.0.md)
 
