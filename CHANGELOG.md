@@ -6,7 +6,9 @@ Bản mới nhất đứng đầu. Mỗi bản phát hành thêm một mục ở
 
 ## Các bản phát hành (V5.15 trở đi)
 
-**V5.43.2 — 06/12/2026 (đang PR):** Tệp "Tải toàn bộ dữ liệu tài khoản" mới ghi đúng là nhập lại được (qua Dữ liệu → Tài khoản), thay câu cũ "chưa phải tệp nhập lại được" từ V5.41.0; tệp cũ vẫn nhập được.
+**V5.44.0 — 06/12/2026 (đang PR):** Trên sân: nút "Xem hình động" trong đồng hồ cho bài tập của giáo án cá nhân (cơ bản và 3.0–5.0): vị trí lấy từ sơ đồ tĩnh của bài tập, phụ đề từ chính bài tập ([PROD-04]), Bắt đầu/Tạm dừng không làm mất hình động, không lưu gì. [Release notes](docs/releases/RELEASE_V5.44.0.md).
+
+**V5.43.2 — 06/12/2026 (đã phát hành, #105):** Tệp "Tải toàn bộ dữ liệu tài khoản" mới ghi đúng là nhập lại được (qua Dữ liệu → Tài khoản), thay câu cũ "chưa phải tệp nhập lại được" từ V5.41.0; tệp cũ vẫn nhập được.
 
 **V5.43.1 — 06/12/2026 (đã phát hành, #104):** Xuất video MP4 sơ đồ sân cho 120 bài Học viện (1280×720, ~35–45 giây, tiêu đề + phụ đề tiếng Việt, câu lưu ý; bài 4.0–5.0 ghi chưa có HLV người duyệt) và kịch bản quay người thật cho từng bài: `scripts/render-lesson-videos.cjs`, workflow thủ công `lesson-videos` (không secret, chỉ tạo artifact). Hình do chính mã hình động của app vẽ (thêm `seek`), không đổi hành vi trong app. Hướng dẫn đăng YouTube/gắn CMS: [LESSON_VIDEOS](docs/LESSON_VIDEOS.md). Đổi nhãn bài học "Tuần N" thành "Bài N" (Học viện, Hành trình, Tiến bộ, Kế hoạch tuần, video) để không nhầm với tuần lịch thật; chỉ đổi chữ hiển thị, trường `week`, ID `PU-xxx` và dữ liệu đã lưu giữ nguyên.
 

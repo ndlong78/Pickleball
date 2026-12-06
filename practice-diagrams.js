@@ -45,5 +45,15 @@ function draw(target,exercise){
  const note=document.createElement("p");note.className="pc-muted";note.textContent="Sơ đồ theo tình huống "+(i+1)+" của "+exercise.skillName+". Chỉ mang tính minh họa, hãy tuân thủ luật và hướng dẫn từng bài.";
  target.append(note);
 }
+// V5.44 (ADR-0013): the same spots for the On-court animation, mapped from this 320×470 court
+// (court 50–270 × 20–438) onto the Academy animation's basic frame (40–320 × 15–233). Drawing above is unchanged.
+function geometry(exercise){
+ if(!exercise||typeof exercise.skill!=="string"||!spots[exercise.skill])return null;
+ const m=/^[a-z]+-([1-4])$/.exec(String(exercise.id||""));if(!m)return null;
+ const map=([x,y])=>[Math.round(40+(x-50)*280/220),Math.round(15+(y-20)*218/418)];
+ const [start,goal]=spots[exercise.skill][Number(m[1])-1];
+ return {start:map(start),goal:map(goal)};
+}
+draw.geometry=geometry;
 root.PICKLEUP_DRILL_DIAGRAM=draw;
 })(typeof window==="undefined"?globalThis:window);

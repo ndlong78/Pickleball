@@ -26,3 +26,8 @@
 
 ## Bổ sung V5.43.1 — xuất MP4
 - Owner muốn video thật để đăng YouTube: xuất mỗi bài thành MP4 sơ đồ sân bằng chính mã hình động (`scripts/render-lesson-videos.cjs`, workflow thủ công `lesson-videos`), kèm kịch bản quay người thật cho H2. Không upload tự động, không secret. Cách dùng: [LESSON_VIDEOS](../LESSON_VIDEOS.md).
+
+## Bổ sung V5.44.0 — màn Trên sân
+- Bài tập của giáo án cá nhân có định dạng riêng ([PROD-04]). `fromExercise` trong `lesson-animation-core.js` chuyển bài tập thành đầu vào của `timeline` với phụ đề từ chính bài tập (bố trí, cách tập, lỗi tránh, kiểm tra), không mượn nội dung bài Học viện. Bài tập không nhận ra được thì không có hình động.
+- Vị trí bài tập cơ bản lấy từ bảng của sơ đồ tĩnh Trên sân (`practice-diagrams.js` `.geometry`, chiếu tuyến tính sang khung sân của hình động; lưới và vạch kitchen khớp trong 2 đơn vị). Bài tập nâng cao dùng `advanced-diagrams.js` như Học viện.
+- Khi mở hình động, sơ đồ tĩnh tạm ẩn; đồng hồ vẽ lại sơ đồ chỉ khi đổi bài tập.
