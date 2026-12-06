@@ -143,3 +143,11 @@ Mẫu bắt buộc (`tests/agent-harness.test.js` kiểm tra đủ các trườn
 - **Kiểm chứng:** `tests/offline-session.spec.cjs` fail khi bỏ bản sửa (treo `loading` quá 5 giây) và pass khi có. `tests/auth-adapter.test.js` có 7 ca giữ phiên.
 - **Nguồn:** B3 trong [PLAN_NEXT](PLAN_NEXT.md), bản sửa V5.41.3.
 - **Trạng thái:** active
+
+## LL-017: Trang mới dùng đăng nhập phải qua `auth-origin.js` thật; test giả `auth-config.js` che mất lỗi
+- **Triệu chứng:** sau V5.46.0, owner đã cài SQL, cấp quyền admin và đăng nhập, nhưng `/cms/` vẫn khóa với mọi người.
+- **Nguyên nhân gốc:** `modules/auth-origin.js` chỉ bật Auth cho các đường dẫn của app (`/`, `/index.html`, `/Pickleball/…`), nên trên `/cms/` `PICKLEUP_AUTH_CONFIG.enabled` là `false` và cổng CMS khóa với lý do "không có tài khoản". `tests/cms-access.spec.cjs` thay cả `auth-config.js` lẫn adapter bằng bản giả luôn bật, nên không chạm vào danh sách đường dẫn; 840 test xanh vẫn không phát hiện.
+- **Phòng ngừa:** khi một trang mới cần đăng nhập, phải có ít nhất một test chạy `auth-origin.js` + `auth-config.js` thật tại đúng URL triển khai (chỉ giả adapter/máy chủ). Thêm đường dẫn vào danh sách cho phép từng mục, không mở rộng theo tiền tố.
+- **Kiểm chứng:** `tests/cms-access.spec.cjs` "the real deployed Auth config is enabled on /cms/…" fail khi bỏ bản sửa và pass khi có; `tests/auth-origin.test.js` kiểm `/cms/` bật, `/cms`, `/cms/other.html`, GitHub Pages vẫn tắt.
+- **Nguồn:** báo cáo owner sau merge #108 (`6cd6ff4`), bản sửa V5.46.1.
+- **Trạng thái:** active

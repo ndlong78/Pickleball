@@ -4,11 +4,11 @@ test.use({serviceWorkers:'block',trace:'off',screenshot:'off',video:'off'});
 // supabase/tests/011_cms_admins.test.sql and scripts/test_cms.py. Never the real Supabase project (DATA-03).
 const MAIN='https://pickleup-staging.home-309.workers.dev',PAGES='https://ndlong78.github.io';
 const OWNER='11111111-1111-4111-8111-111111111111';
-async function setup(context,{answer,status='authenticated',origin=MAIN,auth=true}){
+async function setup(context,{answer,status='authenticated',origin=MAIN,auth=true,realConfig=false}){
  await virtual.serve(context,origin);
  const calls=[],fetched=[];
  context.on('request',r=>{if(/curriculum\.js\?cms=/.test(r.url()))fetched.push(r.url())});
- await context.route('**/modules/auth-config.js*',r=>r.fulfill({contentType:'text/javascript',body:auth?'window.PICKLEUP_AUTH_CONFIG={enabled:true,allowSignup:true,url:"https://rfeoeagklmaqmkcdhprb.supabase.co",publishableKey:"sb_publishable_synthetic"}':'window.PICKLEUP_AUTH_CONFIG={enabled:false}'}));
+ if(!realConfig)await context.route('**/modules/auth-config.js*',r=>r.fulfill({contentType:'text/javascript',body:auth?'window.PICKLEUP_AUTH_CONFIG={enabled:true,allowSignup:true,url:"https://rfeoeagklmaqmkcdhprb.supabase.co",publishableKey:"sb_publishable_synthetic"}':'window.PICKLEUP_AUTH_CONFIG={enabled:false}'}));
  await context.route('https://rfeoeagklmaqmkcdhprb.supabase.co/**',r=>r.abort());
  await context.exposeBinding('CMS_RPC',(_,{owner,method,args})=>{calls.push([owner,method,args]);return typeof answer==='function'?answer(owner):answer});
  await context.route('**/modules/auth-adapter.js*',r=>r.fulfill({contentType:'text/javascript',body:`(()=>{
@@ -20,6 +20,17 @@ async function setup(context,{answer,status='authenticated',origin=MAIN,auth=tru
  return {calls,fetched};
 }
 const gate='#cmsGate',main='main';
+
+// V5.46.1: the deployed auth-config/auth-origin must enable accounts on /cms/ itself (V5.46.0 locked every admin out
+// because only the app shell paths were allowed). Only the adapter is mocked here.
+test('the real deployed Auth config is enabled on /cms/ and an admin gets in',async({page,context})=>{
+ const s=await setup(context,{answer:{status:'ok',admin:true},realConfig:true});
+ await page.goto(MAIN+'/cms/');
+ await expect(page.locator('#status')).toContainText('Đã tải');
+ await expect(page.locator(main)).toBeVisible();await expect(page.locator(gate)).toBeHidden();
+ expect(await page.evaluate(()=>window.PICKLEUP_AUTH_CONFIG.enabled)).toBe(true);
+ expect(s.calls).toEqual([[OWNER,'cms_access',{p_protocol_version:1}]]);
+});
 
 for(const width of [390,1440])test('an admin opens the editor after the server says so '+width,async({page,context})=>{
  await page.setViewportSize({width,height:900});

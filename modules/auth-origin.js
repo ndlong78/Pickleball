@@ -3,7 +3,8 @@
 'use strict';
 const STAGING='https://pickleup-staging.home-309.workers.dev';
 const PROJECT='https://rfeoeagklmaqmkcdhprb.supabase.co';
-const paths=new Set(['/','/index.html','/Pickleball/','/Pickleball/index.html']);
+// /cms/ (ADR-0014) signs in with the same session to ask the server whether the account is a content admin.
+const paths=new Set(['/','/index.html','/Pickleball/','/Pickleball/index.html','/cms/','/cms/index.html']);
 const loopback=url=>['localhost','127.0.0.1','[::1]'].includes(url.hostname)
  &&['http:','https:'].includes(url.protocol);
 function allowed(location,project){
