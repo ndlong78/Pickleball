@@ -23,3 +23,4 @@ Quy ước:
 | [0011](0011-default-timezone-vietnam.md) | Múi giờ mặc định cho check-in: Asia/Ho_Chi_Minh (GMT+7) | active | 05/12/2026 |
 | [0012](0012-account-reimport.md) | Nhập lại tệp tải dữ liệu tài khoản: chỉ thêm phần tài khoản thiếu, không ghi đè, không khôi phục bản ghi đã xóa | active | 06/12/2026 |
 | [0013](0013-lesson-animation.md) | Hướng dẫn bằng hình: hình động sơ đồ sân trong app (H1), video quay thật qua `media[]` (H2); không dùng video máy tạo cho kỹ thuật | active | 06/12/2026 |
+| [0014](0014-cms-admin-access.md) | Chỉ quản trị viên nội dung mở được CMS: bảng `content_admins` + RPC `cms_access`; nội dung vẫn chỉ đổi qua PR owner merge | active | 06/12/2026 |

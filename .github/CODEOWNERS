@@ -9,3 +9,8 @@
 /supabase/                @ndlong78
 /package.json             @ndlong78
 /package-lock.json        @ndlong78
+# Nội dung Học viện và CMS (ADR-0014): thay đổi chỉ vào app khi owner merge.
+/curriculum.js            @ndlong78
+/advanced-curriculum.js   @ndlong78
+/modules/content-core.js  @ndlong78
+/cms/                     @ndlong78

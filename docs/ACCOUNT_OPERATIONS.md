@@ -138,3 +138,24 @@ Gói Free có giới hạn cứng; vượt giới hạn thì project có thể b
 - CI backend chạy `scripts/db_capacity.sh` trên Supabase local mỗi PR, cả bản đầy đủ lẫn bản công khai. Bản công khai được kiểm là không có số nào trong bảng.
 - `tests/db-capacity.test.js` kiểm ngưỡng, kiểm chế độ công khai, và kiểm SQL không chứa email, cột `user_id` hay lệnh ghi.
 
+## 6. Quyền quản trị CMS (V5.46.0, ADR-0014)
+Từ V5.46.0, `/cms/` chỉ mở cho tài khoản quản trị viên nội dung ([ADR-0014](decisions/0014-cms-admin-access.md)). Cần đã cài mục 4.
+1. Dashboard → đúng project `rfeoeagklmaqmkcdhprb` → **SQL Editor** → New query.
+2. Dán toàn bộ [`supabase/manual/staging_upgrade_20261206000100.sql`](../supabase/manual/staging_upgrade_20261206000100.sql) → **Run**. Kết quả phải là `INSTALLED | 20261206000100`. Báo `Unexpected migration history` thì dừng, gửi nguyên văn (thường là chưa cài mục 4).
+3. Đăng nhập app một lần bằng email sẽ làm admin (để tài khoản tồn tại). Rồi chạy, thay email (không dán email vào PR/chat):
+   ```sql
+   insert into pickleup_private.content_admins(user_id, note)
+   select id, 'owner' from auth.users where email = lower('EMAIL_CUA_BAN')
+   on conflict (user_id) do nothing
+   returning user_id;
+   ```
+   Phải trả về đúng **1 dòng**. 0 dòng = email chưa có tài khoản.
+4. Mở `https://pickleup-staging.home-309.workers.dev/cms/` trên trình duyệt đã đăng nhập → thấy danh sách bài.
+5. Thu hồi: `delete from pickleup_private.content_admins where user_id = (select id from auth.users where email = lower('EMAIL'));`. Xem danh sách (chỉ owner trong SQL Editor): `select a.user_id, u.email, a.added_at, a.note from pickleup_private.content_admins a join auth.users u on u.id = a.user_id;`
+6. Rollback toàn bộ (CMS sẽ khóa với mọi người cho tới khi cài lại):
+   ```sql
+   drop function public.cms_access(integer);
+   drop table pickleup_private.content_admins;
+   delete from supabase_migrations.schema_migrations where version='20261206000100';
+   ```
+

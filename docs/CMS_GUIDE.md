@@ -1,6 +1,11 @@
 # Hướng dẫn sửa giáo án và thêm video (CMS)
 
-Dành cho HLV và người quản lý nội dung. Không cần cài đặt hay tài khoản trả phí; chỉ cần tài khoản GitHub có quyền mở pull request vào repo.
+Dành cho HLV và người quản lý nội dung. Không cần cài đặt hay tài khoản trả phí; cần tài khoản PickleUp được owner cấp quyền quản trị CMS và tài khoản GitHub có quyền mở pull request vào repo.
+
+## 0. Quyền truy cập (từ V5.46.0)
+- CMS chỉ mở cho **quản trị viên nội dung** ([ADR-0014](decisions/0014-cms-admin-access.md)). Đăng nhập app ở **Dữ liệu → Tài khoản** trên cùng trình duyệt, rồi mở `/cms/`.
+- Thấy "Chỉ quản trị viên": tài khoản chưa được cấp quyền. Owner cấp theo [ACCOUNT_OPERATIONS §6](ACCOUNT_OPERATIONS.md).
+- Bản xuất bản vẫn phải qua PR trên GitHub và owner merge; quyền CMS không tự đổi được nội dung trong app.
 
 ## 1. Quay và tải video lên YouTube (miễn phí)
 1. Quay video ngắn **15–40 giây**, quay ngang, không cần tiếng. Mỗi bài nên có 1–3 góc: **sau lưng** (thấy đường bóng), **bên hông** (thấy mặt vợt và cổ tay), **trên cao** (thấy vị trí trong Kitchen).
