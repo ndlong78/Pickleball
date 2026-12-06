@@ -147,9 +147,20 @@
 <button type="button" data-logout hidden>Đăng xuất trên trình duyệt này</button>
 <div id="accountExport" class="account-export" hidden>
 <h4>Tải toàn bộ dữ liệu tài khoản</h4>
-<p class="sub">Đọc mọi dữ liệu tập của tài khoản trên máy chủ (mục tiêu, check-in, điểm, đánh giá, nhật ký, trận đấu, giáo án, số đo video) và lưu thành một tệp JSON trên thiết bị này. Cần mạng. Tệp chứa dữ liệu riêng tư; đây là bản sao để lưu giữ, chưa nhập lại được.</p>
+<p class="sub">Đọc mọi dữ liệu tập của tài khoản trên máy chủ (mục tiêu, check-in, điểm, đánh giá, nhật ký, trận đấu, giáo án, số đo video) và lưu thành một tệp JSON trên thiết bị này. Cần mạng. Tệp chứa dữ liệu riêng tư; giữ ở nơi an toàn. Có thể nhập lại ở mục bên dưới.</p>
 <button type="button" data-export-run>Tải toàn bộ dữ liệu tài khoản (JSON)</button>
 <p class="sub" data-export-status aria-live="polite"></p>
+</div>
+<div id="accountImport" class="account-export" hidden>
+<h4>Nhập lại tệp dữ liệu tài khoản</h4>
+<p class="sub">Chọn tệp đã tải ở mục trên. Ứng dụng so tệp với tài khoản và chỉ thêm những bản ghi tài khoản đang thiếu. Không ghi đè bản ghi đang có, không khôi phục bản ghi bạn đã xóa, nhập lại cùng tệp không tạo bản trùng. Cần mạng.</p>
+<label style="display:block;max-width:100%">Tệp dữ liệu tài khoản (JSON) <input type="file" accept="application/json,.json" data-reimport-file style="display:block;max-width:100%"></label>
+<button type="button" data-reimport-preview disabled>Xem trước</button>
+<div data-reimport-summary class="sub" style="overflow-wrap:anywhere"></div>
+<p data-reimport-quarantine-row hidden><label><input type="checkbox" data-reimport-quarantine> Bỏ qua các bản ghi lỗi (vẫn còn trong tệp), chỉ nhập bản ghi hợp lệ.</label></p>
+<p><label><input type="checkbox" data-reimport-consent> Tôi đã xem trước và muốn thêm các bản ghi trên vào tài khoản đang đăng nhập.</label></p>
+<button type="button" data-reimport-start disabled>Nhập vào tài khoản</button>
+<p class="sub" data-reimport-status aria-live="polite"></p>
 </div>
 <details data-account-delete hidden><summary>Xóa tài khoản</summary>
 <p><strong>Xóa vĩnh viễn</strong> tài khoản đang đăng nhập cùng mục tiêu, check-in, điểm, đánh giá, nhật ký, trận đấu và giáo án trên máy chủ. Thay đổi chưa đồng bộ trên máy này sẽ mất. Không hoàn tác được; đăng ký lại bằng cùng email sẽ là tài khoản mới, trống.</p>

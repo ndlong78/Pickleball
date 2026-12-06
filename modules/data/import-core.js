@@ -114,5 +114,5 @@ async function prepare(text,{owner,selected=[],timezone='',remote=[],choices={},
  const binding={owner,fingerprint:info.fingerprint,fileHash:info.fileHash,adapterVersion:VERSION,selected:[...selected].sort(),timezone,counts,items,decisions,sourceCount:rows.length,format:info.format};
  return {...binding,rows,manifestHash:await hash(binding)};
 }
-const api={VERSION,GROUPS,prepare,hash,ImportError};if(typeof module!=='undefined')module.exports=api;else root.PickleUpImportCore=api;
+const api={VERSION,GROUPS,prepare,hash,uniqueKeys,ImportError};if(typeof module!=='undefined')module.exports=api;else root.PickleUpImportCore=api;
 })(typeof window==='undefined'?globalThis:window);

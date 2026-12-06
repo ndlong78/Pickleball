@@ -6,7 +6,9 @@ Bản mới nhất đứng đầu. Mỗi bản phát hành thêm một mục ở
 
 ## Các bản phát hành (V5.15 trở đi)
 
-**V5.41.4 — 05/12/2026 (đang PR):** Múi giờ mặc định cho check-in là Asia/Ho_Chi_Minh (GMT+7): check-in mở ngay sau đăng nhập, không phải xác nhận múi giờ; đổi được trong Dữ liệu. Theo yêu cầu owner ([ADR-0011](docs/decisions/0011-default-timezone-vietnam.md)). Múi giờ đã chọn trước đây giữ nguyên; không còn sao chép múi giờ thiết bị. Bộ nhập dữ liệu cũ điền sẵn Asia/Ho_Chi_Minh.
+**V5.42.0 — 06/12/2026 (đang PR):** Nhập lại tệp "Tải toàn bộ dữ liệu tài khoản" (B5, [ADR-0012](docs/decisions/0012-account-reimport.md)): Dữ liệu → Tài khoản → chọn tệp, xem trước, xác nhận; chỉ thêm bản ghi tài khoản đang thiếu, không ghi đè, không khôi phục bản ghi đã xóa, nhập lại không tạo bản trùng. Dùng bộ nhập nguyên tử sẵn có, không đổi backend. [Release notes](docs/releases/RELEASE_V5.42.0.md)
+
+**V5.41.4 — 05/12/2026 (đã phát hành, #100):** Múi giờ mặc định cho check-in là Asia/Ho_Chi_Minh (GMT+7): check-in mở ngay sau đăng nhập, không phải xác nhận múi giờ; đổi được trong Dữ liệu. Theo yêu cầu owner ([ADR-0011](docs/decisions/0011-default-timezone-vietnam.md)). Múi giờ đã chọn trước đây giữ nguyên; không còn sao chép múi giờ thiết bị. Bộ nhập dữ liệu cũ điền sẵn Asia/Ho_Chi_Minh.
 
 **V5.41.3 — 05/12/2026 (đã phát hành, #99):** Sửa lỗi ngoại tuyến (B3): đã đăng nhập mà mất mạng quá 1 giờ (token hết hạn) thì trên sân vẫn lưu được; trước đây trang treo ~26 giây rồi đòi đăng nhập lại. Adapter giữ owner mà Supabase còn lưu trên máy khi không refresh được vì mạng, không dùng token, gửi outbox đúng một lần khi có mạng lại; refresh bị từ chối thì đăng xuất như cũ ([ADR-0010](docs/decisions/0010-offline-session-hold.md), LL-016). Kiểm thử ngoại tuyến bằng SDK thật: `tests/offline-session.spec.cjs`.
 

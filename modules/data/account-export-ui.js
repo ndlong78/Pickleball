@@ -21,7 +21,7 @@ async function run(){
   a.href=url;a.download=root.PickleUpAccountExport.fileName();a.rel="noopener";root.document.body.appendChild(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(url),10000);
   const total=Object.values(data.counts).reduce((n,v)=>n+v,0)+(data.videoAnalyses?data.videoAnalyses.length:0);
-  status.textContent="Đã tạo tệp "+a.download+" ("+total+" bản ghi). Giữ tệp ở nơi riêng tư; đây chưa phải tệp nhập lại được.";
+  status.textContent="Đã tạo tệp "+a.download+" ("+total+" bản ghi). Giữ tệp ở nơi riêng tư; có thể nhập lại ở mục “Nhập lại tệp dữ liệu tài khoản”.";
  }catch(e){status.textContent=MESSAGES[e&&e.code]||"Không tải được dữ liệu. Thử lại sau."}
  finally{running=false;paint()}
 }
