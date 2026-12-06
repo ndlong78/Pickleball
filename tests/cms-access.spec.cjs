@@ -67,3 +67,18 @@ for(const [name,options,message,signIn] of LOCKED)test('the editor stays locked 
  expect(s.fetched).toEqual([]);
  if(options.status==='guest'||options.auth===false)expect(s.calls).toEqual([]);
 });
+
+// V5.46.2: with the app service worker installed (any returning user), /cms/ must pass the same-origin maintenance gate
+// that runs before the real Auth SDK starts. V5.46.1 had no PICKLEUP_BUILD on /cms/, so the worker answered for another
+// cache name, Auth never started and every admin saw "Không kiểm tra được quyền lúc này".
+test.describe('with the app service worker',()=>{
+ test.use({serviceWorkers:'allow'});
+ test('/cms/ passes the worker maintenance gate that precedes real sign-in',async({page})=>{
+  await page.goto('/Pickleball/');
+  await expect.poll(()=>page.evaluate(async()=>{await navigator.serviceWorker.ready;return !!navigator.serviceWorker.controller})).toBe(true);
+  const build=await page.evaluate(()=>window.PICKLEUP_BUILD);
+  await page.goto('/Pickleball/cms/');
+  expect(await page.evaluate(()=>window.PICKLEUP_BUILD)).toBe(build);
+  expect(await page.evaluate(async()=>{try{await window.PickleUpCacheMaintenanceHost.authGate();return 'ok'}catch(e){return e.code||String(e)}})).toBe('ok');
+ });
+});

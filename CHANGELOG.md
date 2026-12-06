@@ -6,7 +6,9 @@ Bản mới nhất đứng đầu. Mỗi bản phát hành thêm một mục ở
 
 ## Các bản phát hành (V5.15 trở đi)
 
-**V5.46.1 — 06/12/2026 (đang PR):** Sửa lỗi V5.46.0: trang `/cms/` không bật đăng nhập (`auth-origin.js` chỉ cho phép đường dẫn của app), nên mọi người kể cả quản trị viên đều thấy "Bản này không có tài khoản nên không mở CMS". Thêm `/cms/` và `/cms/index.html` vào danh sách đường dẫn được dùng phiên đăng nhập trên địa chỉ chính; GitHub Pages vẫn khóa. Không đổi backend, quyền admin đã cấp giữ nguyên ([LL-017](docs/LESSONS_LEARNED.md)).
+**V5.46.2 — 06/12/2026 (đang PR):** Sửa lỗi V5.46.1: máy đã cài app (có service worker) mở `/cms/` báo "Không kiểm tra được quyền lúc này" vì trang thiếu `PICKLEUP_BUILD`, nên bước kiểm tra với service worker trước khi đăng nhập trả `upgrade_required`. Trang `/cms/` nay khai báo cùng phiên bản (do `npm run bump` đồng bộ và kiểm tra); khi app vừa có bản mới, CMS báo đóng tab khác rồi tải lại. Không đổi backend ([LL-017](docs/LESSONS_LEARNED.md)).
+
+**V5.46.1 — 06/12/2026 (đã phát hành, #109):** Sửa lỗi V5.46.0: trang `/cms/` không bật đăng nhập (`auth-origin.js` chỉ cho phép đường dẫn của app), nên mọi người kể cả quản trị viên đều thấy "Bản này không có tài khoản nên không mở CMS". Thêm `/cms/` và `/cms/index.html` vào danh sách đường dẫn được dùng phiên đăng nhập trên địa chỉ chính; GitHub Pages vẫn khóa. Không đổi backend, quyền admin đã cấp giữ nguyên ([LL-017](docs/LESSONS_LEARNED.md)).
 
 **V5.46.0 — 06/12/2026 (đã phát hành, #108):** CMS chỉ mở cho quản trị viên nội dung (đăng nhập + vai trò admin kiểm ở máy chủ, [ADR-0014](docs/decisions/0014-cms-admin-access.md)): bảng `content_admins` + RPC chỉ đọc `cms_access`; owner cấp quyền bằng SQL Editor; nội dung vẫn chỉ đổi qua PR owner merge. **Owner cần chạy `supabase/manual/staging_upgrade_20261206000100.sql` và tự cấp quyền**, trước đó CMS khóa với mọi người. [Release notes](docs/releases/RELEASE_V5.46.0.md).
 
