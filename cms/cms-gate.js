@@ -16,6 +16,7 @@ const MESSAGES={
  not_installed:"Máy chủ chưa bật quyền quản trị CMS. Owner cần chạy tệp SQL supabase/manual/staging_upgrade_20261206000100.sql rồi cấp quyền cho tài khoản (docs/CMS_GUIDE.md).",
  network_error:"Không kiểm tra được quyền vì mất mạng. Kết nối lại rồi tải lại trang.",
  unavailable:"Không kiểm tra được quyền lúc này. Tải lại trang sau ít phút.",
+ upgrade:"Ứng dụng vừa có bản mới. Đóng các tab PickleUp khác rồi tải lại trang này.",
  changed:"Tài khoản đã đổi hoặc đăng xuất. Tải lại trang để kiểm tra lại quyền."
 };
 function lock(code,{signIn=false}={}){
@@ -33,7 +34,7 @@ async function decide(){
  const config=root.PICKLEUP_AUTH_CONFIG;
  if(config?.enabled!==true)return LOCAL.has(root.location.hostname)?open("Bản chạy trên máy này, không có tài khoản nên không kiểm tra quyền. Trên địa chỉ chính chỉ quản trị viên mở được CMS."):lock("no_auth");
  let auth;
- try{auth=await root.PickleUpAuth.getShared(config);await auth.ready}catch(_){return lock("unavailable")}
+ try{auth=await root.PickleUpAuth.getShared(config);await auth.ready}catch(error){return lock(error?.code==="upgrade_required"?"upgrade":"unavailable")}
  if(typeof auth.cmsRpc!=="function")return lock("unavailable");
  const owner=await new Promise(resolve=>{let stop=null,done=false;stop=auth.subscribe(s=>{if(done||s.status==="restoring")return;done=true;resolve(s.status==="authenticated"?s.user?.id||null:null);setTimeout(()=>stop?.(),0)})});
  if(!owner)return lock("signed_out",{signIn:true});

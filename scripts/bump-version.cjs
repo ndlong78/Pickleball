@@ -56,6 +56,7 @@ function plan(read,from,to,{summary,date=new Date(),kind}={}){
   return after;
  });
  edit("index.html",t=>{if(!t.includes('PICKLEUP_BUILD="'+from+'"'))throw new Error("index.html PICKLEUP_BUILD is not "+from);return allOf(t,"?v="+from,"?v="+to).replace('PICKLEUP_BUILD="'+from+'"','PICKLEUP_BUILD="'+to+'"')});
+ edit("cms/index.html",t=>{if(!t.includes('PICKLEUP_BUILD="'+from+'"'))throw new Error("cms/index.html PICKLEUP_BUILD is not "+from);return t.replace('PICKLEUP_BUILD="'+from+'"','PICKLEUP_BUILD="'+to+'"')});
  edit("sw.js",t=>allOf(allOf(t,"?v="+from,"?v="+to),cacheName(from),cacheName(to)));
  for(const f of ["tests/cache-maintenance-host.test.js","tests/page-fragments.spec.cjs","tests/page-performance.spec.cjs","tests/staging-account.spec.cjs"])edit(f,swap);
  edit("tests/stable-pwa-cache.test.js",t=>allOf(swap(t),escapeRe(from),escapeRe(to)));
@@ -104,6 +105,8 @@ function check(read){
  if(lock.version!==v||lock.packages?.[""]?.version!==v)problems.push("package-lock.json root version differs");
  const index=read("index.html"),sw=read("sw.js");
  if(!index.includes('PICKLEUP_BUILD="'+v+'"'))problems.push("index.html PICKLEUP_BUILD differs");
+ // /cms/ talks to the app service worker (cache-maintenance lease) and must name the same build (V5.46.2).
+ if(!read("cms/index.html").includes('PICKLEUP_BUILD="'+v+'"'))problems.push("cms/index.html PICKLEUP_BUILD differs");
  for(const [name,text] of [["index.html",index],["sw.js",sw]])for(const m of text.matchAll(/\?v=([0-9.]+)/g))if(m[1]!==v){problems.push(name+" has ?v="+m[1]);break}
  if(!sw.includes('const CACHE="'+cacheName(v)+'"'))problems.push("sw.js CACHE is not "+cacheName(v));
  for(const f of ["tests/cache-maintenance-host.test.js","tests/stable-pwa-cache.test.js","tests/v38-pwa-upgrade.spec.cjs"])if(!read(f).includes(cacheName(v)))problems.push(f+" does not use "+cacheName(v));

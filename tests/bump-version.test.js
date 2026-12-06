@@ -4,7 +4,7 @@ const bump=require("../scripts/bump-version.cjs");
 const root=path.resolve(__dirname,"..");
 const readReal=(f,optional)=>{try{return fs.readFileSync(path.join(root,f),"utf8")}catch(e){if(optional)return null;throw e}};
 const current=JSON.parse(readReal("package.json")).version;
-const FILES=["package.json","package-lock.json","index.html","sw.js","README.md","CHANGELOG.md","tests/cache-maintenance-host.test.js","tests/page-fragments.spec.cjs","tests/page-performance.spec.cjs","tests/staging-account.spec.cjs","tests/stable-pwa-cache.test.js","tests/v38-pwa-upgrade.spec.cjs"];
+const FILES=["package.json","package-lock.json","index.html","cms/index.html","sw.js","README.md","CHANGELOG.md","tests/cache-maintenance-host.test.js","tests/page-fragments.spec.cjs","tests/page-performance.spec.cjs","tests/staging-account.spec.cjs","tests/stable-pwa-cache.test.js","tests/v38-pwa-upgrade.spec.cjs"];
 function applied(edits){
  const map=new Map(edits.map(e=>[e.file,e.after]));
  return (f,optional)=>map.has(f)?map.get(f):readReal(f,optional);
@@ -40,7 +40,7 @@ test("a patch rewrites every version location, keeps them consistent and writes 
  assert.ok(read("CHANGELOG.md").includes("**V"+to+" — 30/11/2026 (đang PR):** Sửa lỗi thử nghiệm cho bump-version\n"));
  assert.match(read("README.md"),new RegExp("\\*\\*Phiên bản hiện hành: V"+to.replaceAll(".","\\.")+"\\*\\* \\(30/11/2026, \\[CHANGELOG\\]\\(CHANGELOG\\.md\\)\\)"));
  // The old version survives only where it must: as the previous cache the upgrade test expects to be deleted.
- for(const f of ["index.html","sw.js","tests/stable-pwa-cache.test.js","tests/page-performance.spec.cjs"])assert.equal(read(f).includes(current),false,f);
+ for(const f of ["index.html","cms/index.html","sw.js","tests/stable-pwa-cache.test.js","tests/page-performance.spec.cjs"])assert.equal(read(f).includes(current),false,f);
  const upgrade=read("tests/v38-pwa-upgrade.spec.cjs"),old=bump.cacheName(current);
  assert.ok(upgrade.includes('caches.open("'+old+'")'),"seeds the previous cache");
  assert.ok(upgrade.includes('"'+old+'"].every('),"lists it among caches to delete");
