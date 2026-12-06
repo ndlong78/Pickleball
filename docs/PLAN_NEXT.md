@@ -61,6 +61,7 @@ Ký hiệu:
 | # | Việc |
 |---|---|
 | A5 | HLV người duyệt 40 bài 4.0–5.0 và các ngưỡng 11/14/16. Agent sửa theo góp ý và bỏ nhãn "chưa HLV duyệt" ở phần đã duyệt. |
+| B7 | Hướng dẫn bằng hình: H1 hình động sơ đồ sân cho 120 bài (agent/Codex), H2 video quay thật theo kịch bản sinh tự động (owner/HLV quay). Đề bài: [LESSON_ANIMATION_BRIEF](LESSON_ANIMATION_BRIEF.md). |
 
 ## Bước 6 — Hạ tầng CI (owner cần sửa ruleset)
 | # | Việc |
