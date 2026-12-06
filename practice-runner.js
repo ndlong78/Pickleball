@@ -4,7 +4,7 @@
 const clock=window.PICKLEUP_PRACTICE_CLOCK,draw=window.PICKLEUP_DRILL_DIAGRAM;
 if(!clock)return;
 const storageKey="pickleup_practice_state_v25",plansKey="pickleup_plans_v24",$=id=>document.getElementById(id);
-let plan=null,state=null,lastExpired=-1,wakeLock=null,wakeWanted=false,renderedDrillKey=null;
+let plan=null,state=null,lastExpired=-1,wakeLock=null,wakeWanted=false,renderedDrillKey=null,renderedDiagram=null;
 const plansSource=window.PICKLEUP_PLANS,activity=window.PICKLEUP_ACTIVITY;
 const checkpoint=window.PICKLEUP_COURT_CHECKPOINT;
 let attemptBusy=false,activityToken=activity?.token();
@@ -51,7 +51,7 @@ function render(){
  const enabled=!!plan;
  checkpointControls();
  $("pcRunEmpty").hidden=enabled;$("pcRunPlayer").hidden=!enabled;
- if(!enabled){$("pcRunGuide").replaceChildren();$("pcRunDiagram").replaceChildren();$("pcRunSegments").replaceChildren();$("pcRunTitle").textContent="";$("pcRunStep").textContent="";$("pcRunClock").textContent="00:00";return;}
+ if(!enabled){$("pcRunGuide").replaceChildren();clearDiagram();$("pcRunSegments").replaceChildren();$("pcRunTitle").textContent="";$("pcRunStep").textContent="";$("pcRunClock").textContent="00:00";return;}
  if(!state)state=clock.create(plan.id);
  const done=state.index>=clock.stages.length;
  const info=phaseInfo(state.index);
@@ -65,7 +65,10 @@ function render(){
  $("pcRunNext").textContent=state.index===clock.stages.length-1?"Kết thúc giờ tập":state.remaining===0?"Phần tiếp theo":"Bỏ qua sang phần sau";
  $("pcRunProgress").style.width=(done?100:(state.index/clock.stages.length*100))+"%";
  const guide=$("pcRunGuide"),diagram=$("pcRunDiagram");
- guide.replaceChildren();diagram.replaceChildren();
+ guide.replaceChildren();
+ // The diagram (and its animation) is rebuilt only when the exercise shown changes, so Start/Pause keeps it playing.
+ const shown=!done&&info.exercise?info.exercise:null;
+ if(!shown||renderedDiagram?.exercise!==shown||renderedDiagram.index!==state.index){clearDiagram();if(shown){renderedDiagram={exercise:shown,index:state.index};drawDiagram(diagram,shown)}}
  if(done){const p=document.createElement("p");p.textContent="Bạn đã đi hết sáu phần của đồng hồ. Hãy ghi lại kết quả kiểm tra để giáo án sau phù hợp hơn.";guide.append(p)}
  else {
   const heading=document.createElement("h4");heading.textContent=info.name;guide.append(heading);
@@ -74,7 +77,6 @@ function render(){
    const setup=document.createElement("p");setup.textContent="Bố trí: "+info.exercise.setup;guide.append(setup);
    const measure=document.createElement("p");measure.textContent="Đánh giá: "+info.exercise.measure;guide.append(measure);
    const caution=document.createElement("p");caution.textContent="Tránh: "+info.exercise.mistake;guide.append(caution);
-   if(info.exercise.advanced&&window.PICKLEUP_ADVANCED_COURT){diagram.innerHTML=window.PICKLEUP_ADVANCED_COURT(info.exercise)}else if(typeof draw==="function")draw(diagram,info.exercise);
   }
  }
  const items=$("pcRunSegments");items.replaceChildren();
@@ -89,6 +91,24 @@ function render(){
   $("pcAttemptName").textContent=(state.index===4?"Ghi một lượt kiểm tra riêng: ":"Ghi một lần tập: ")+drill.skillName+" — "+drill.name;
   $("pcAttemptHint").textContent=plansSource?.isAccount()?(activity?.canTrain(plan.id)?"Kho hoạt động tài khoản · lưu một lượt mới trên thiết bị, gửi khi bấm đồng bộ hoạt động. Không sửa điểm giáo án hoặc xác nhận buổi tập.":"Để ghi lượt tập, chọn kho hoạt động cùng tài khoản trong Dữ liệu và đồng bộ giáo án đã chọn. Chưa ghi vào kho khách."):activity?.isAccount()?"Nhật ký đang dùng kho tài khoản. Chọn và đồng bộ giáo án tài khoản trong Dữ liệu trước khi ghi lượt tập.":"Sau phần luyện kỹ thuật, kiểm tra 20 lượt với cùng mục tiêu, cùng cấp độ và ghi số lần đúng. Mục tiêu 20 lượt này riêng với các hiệp trong hướng dẫn.";
  }else renderedDrillKey=null;
+}
+function clearDiagram(){
+ const diagram=$("pcRunDiagram");
+ if(renderedDiagram&&diagram?.contains(window.PickleUpLessonAnimation?.active?.host))window.PickleUpLessonAnimation.active.stop();
+ renderedDiagram=null;diagram?.replaceChildren();
+}
+function drawDiagram(diagram,exercise){
+ if(exercise.advanced&&window.PICKLEUP_ADVANCED_COURT){diagram.innerHTML=window.PICKLEUP_ADVANCED_COURT(exercise)}else if(typeof draw==="function")draw(diagram,exercise);
+ // V5.44 (ADR-0013): optional animation of the same diagram; opens only on request, never saves anything.
+ const lesson=window.PickleUpLessonAnimationCore?.fromExercise(exercise),anim=window.PickleUpLessonAnimation;
+ if(!lesson||!anim)return;
+ const geometry=exercise.advanced?undefined:draw?.geometry;
+ if(!exercise.advanced&&typeof geometry!=="function")return;
+ const holder=document.createElement("div");holder.innerHTML=anim.markup(lesson);
+ const section=holder.firstElementChild;if(!section)return;
+ const still=[...diagram.children];
+ section.querySelector("[data-anim-open]").addEventListener("click",()=>{for(const n of still)n.style.display="none";anim.open(section,lesson,geometry?{geometry}:undefined)});
+ diagram.append(section);
 }
 function advance(direction){
  if(!state)return;

@@ -116,6 +116,20 @@ function timeline(lesson,{geometry}={}){
   return {frame:isAdvanced?"advanced":"basic",duration:steps.length*STEP_MS,steps,reason:null};
  }catch(_){return still(lesson,frame,"error")}
 }
-const api=Object.freeze({timeline,FRAMES,STEP_MS});
+const SKILLS=new Set(["serve","return","dink","volley","position","strategy"]);
+/** V5.44: an On-court plan exercise (personal plan, PROD-04: not an Academy lesson) as a lesson-shaped input for
+ * `timeline`: captions are the exercise's own setup, instruction and common mistake, then its check. Null when the
+ * exercise is not one we can draw (unknown skill, missing name or focus). */
+function fromExercise(exercise){
+ if(!exercise||typeof exercise!=="object"||!SKILLS.has(exercise.skill)||!text(exercise.name))return null;
+ const isAdvanced=exercise.advanced===true;
+ if(isAdvanced&&!text(exercise.focus))return null;
+ const mistake=text(String(exercise.mistake||"").split(" · ")[0]);
+ const cues=[text(exercise.setup)&&"Bố trí: "+text(exercise.setup),text(String(exercise.instructions||"").split(" Điều chỉnh cấp độ:")[0]),mistake&&"Tránh: "+mistake].filter(Boolean);
+ if(!cues.length)return null;
+ return {id:typeof exercise.id==="string"?exercise.id:"",title:text(exercise.name),skill:exercise.skill,advanced:isAdvanced,
+  ...(isAdvanced?{focus:exercise.focus}:{}),cues,assessment:{instruction:text(exercise.measure)}};
+}
+const api=Object.freeze({timeline,fromExercise,FRAMES,STEP_MS});
 if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.PickleUpLessonAnimationCore=api;
 })(typeof window==="undefined"?globalThis:window);

@@ -27,8 +27,8 @@ const lerp=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
 const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
 
 /** Builds the player for one lesson inside `host` and returns a controller. */
-function player(host,lesson){
- const plan=core.timeline(lesson),f=core.FRAMES[plan.frame],reduce=root.matchMedia?.("(prefers-reduced-motion: reduce)").matches===true;
+function player(host,lesson,{geometry}={}){
+ const plan=core.timeline(lesson,geometry?{geometry}:{}),f=core.FRAMES[plan.frame],reduce=root.matchMedia?.("(prefers-reduced-motion: reduce)").matches===true;
  host.replaceChildren();
  const svg=el("svg",{viewBox:"0 0 "+f.w+" "+f.h,role:"img","aria-label":"Hình động sơ đồ sân: "+(lesson.title||"")});
  svg.setAttribute("class","lesson-anim-svg");
@@ -102,18 +102,18 @@ function player(host,lesson){
  if(reduce)play.textContent="▶ Xem từng bước";
  // seek: draws one exact frame (step i, progress t in 0..1); used by the video export (scripts/render-lesson-videos.cjs).
  function seek(i,t){stop();show(Math.max(0,Math.min(plan.steps.length-1,i)),Math.max(0,Math.min(1,t)))}
- return {plan,begin,stop,seek,get playing(){return playing},get index(){return index}};
+ return {host,plan,begin,stop,seek,get playing(){return playing},get index(){return index}};
 }
 
 function markup(lesson){
  if(!lesson||typeof lesson.id!=="string")return "";
  return '<section class="lesson-anim" data-lesson-animation aria-label="Hình động sơ đồ sân"><button type="button" class="lesson-anim-open" data-anim-open>▶ Xem hình động</button><p class="sub">'+NOTE+'</p><div data-anim-host></div></section>';
 }
-function open(section,lesson){
+function open(section,lesson,options){
  active?.stop();
  const host=section.querySelector("[data-anim-host]");if(!host)return null;
  section.querySelector("[data-anim-open]")?.remove();section.querySelector(":scope > p.sub")?.remove();
- active=player(host,lesson);active.begin();
+ active=player(host,lesson,options);active.begin();
  host.querySelector("[data-anim=play]")?.focus({preventScroll:true});
  return active;
 }
