@@ -29,7 +29,7 @@ Ký hiệu:
 |---|---|---|
 | B3 | Kiểm thử ngoại tuyến và xung đột đồng bộ: mất mạng giữa buổi tập, hai thiết bị cùng sửa một mục ([DATA-07], [DATA-08]) | Kịch bản Playwright offline → online; xung đột có giao diện giải quyết; không mất dữ liệu |
 | B4 | Đo tốc độ tăng của `pickleup_private.sync_changes`; ADR cách dọn nhật ký | Có số đo từ báo cáo dung lượng (cần A2); **chỉ triển khai khi số liệu cho thấy cần** |
-| B5 | Nhập lại tệp "Tải toàn bộ dữ liệu tài khoản" | Xem trước, xác nhận, idempotent, theo CAS; test với dữ liệu cũ và dữ liệu lỗi |
+| B5 | Nhập lại tệp "Tải toàn bộ dữ liệu tài khoản" | Xem trước, xác nhận, idempotent, theo CAS; test với dữ liệu cũ và dữ liệu lỗi. **Phần mã: V5.42.0** ([ADR-0012](decisions/0012-account-reimport.md)) |
 
 **Tiến độ B3 (V5.41.3, #99, đã phát hành):**
 - **Rà phủ kiểm thử.** Đã có sẵn:
@@ -43,6 +43,13 @@ Ký hiệu:
   - có mạng lại thì gửi đúng một lần;
   - refresh bị từ chối thì đăng xuất, không gửi.
 - **Còn lại:** kiểm trên thiết bị thật (A1, mục B8 của checklist). Ngoại tuyến khi service worker phục vụ đã có ở `v50-journey` (chế độ khách).
+
+**Tiến độ B5 (V5.42.0):**
+- Dữ liệu → Tài khoản → "Nhập lại tệp dữ liệu tài khoản": chọn tệp → xem trước → xác nhận.
+- Chỉ thêm bản ghi tài khoản thiếu; bản khác giữ bản tài khoản; bản đã xóa không quay lại; nhập lại không trùng.
+- Dùng bộ nhập nguyên tử sẵn có (receipt, CAS, rollback cả batch), không đổi backend.
+- Kiểm thử: unit với controller thật, Playwright 4 viewport, CI backend với Supabase local và OTP thật.
+- **Còn lại:** số đo video chưa nhập lại (cần RPC nhập theo lô cho kho video); dòng `note` trong tệp tải vẫn ghi "chưa phải tệp nhập lại được" (assertion cũ, sửa ở PR `fix/test-*` riêng theo [CI-03]); kiểm trên điện thoại.
 
 ## Bước 4 — Video, chỉ khi có clip
 | # | Việc | Điều kiện |

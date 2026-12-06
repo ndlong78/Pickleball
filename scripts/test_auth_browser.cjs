@@ -153,6 +153,23 @@ async function deleteAccountUI(browser,name,host){
   assert.equal(Object.values(exported.data).flat().every(row=>row.user_id===owner),true);
   assert.doesNotMatch(JSON.stringify(exported),/access_token|refresh_token/);
   await hasText(page,'[data-export-status]','Đã tạo tệp');
+  // V5.42 (B5, ADR-0012): re-import through the real importer RPCs. The unchanged file adds nothing; a file with two
+  // records the account lacks adds exactly those, once.
+  phase=name+':account_reimport_unchanged';
+  const reimport=async(file,label)=>{await page.locator('[data-reimport-file]').setInputFiles({name:label,mimeType:'application/json',buffer:Buffer.from(JSON.stringify(file))});await hasText(page,'[data-reimport-status]','Tệp của tài khoản này');await page.locator('[data-reimport-preview]').click()};
+  await reimport(exported,'unchanged.json');await hasText(page,'[data-reimport-status]','Tài khoản đã có mọi bản ghi');assert.equal(await page.locator('[data-reimport-start]').isDisabled(),true);
+  phase=name+':account_reimport_adds_missing';
+  const extra=structuredClone(exported);
+  extra.data.match_records=[{user_id:owner,id:crypto.randomUUID(),revision:'1',deleted_at:null,client_event_id:crypto.randomUUID(),mode:'doubles',ours:11,theirs:9,focus:'third-drop',note:'',doubles_issue:null,occurred_at:'2026-01-15T09:30:00.123456+00:00'}];
+  extra.data.practice_checkins=[{user_id:owner,local_date:'2026-01-15',revision:'1',deleted_at:null,status:'done',minutes:45,lesson_id:null,timezone_at_entry:'Asia/Ho_Chi_Minh'}];
+  await reimport(extra,'extra.json');await hasText(page,'[data-reimport-status]','Xem trước sẵn sàng');await hasText(page,'[data-reimport-summary]','Sẽ thêm 2 bản ghi');
+  await page.locator('[data-reimport-consent]').check();await page.locator('[data-reimport-start]').click();await hasText(page,'[data-reimport-status]','Đã nhập xong: thêm 2 bản ghi');
+  assert.equal(dbProof("select count(*)::text from public.match_records where user_id='"+owner+"'::uuid and ours=11 and theirs=9 and deleted_at is null"),'1');
+  assert.equal(dbProof("select status||'|'||minutes||'|'||timezone_at_entry from public.practice_checkins where user_id='"+owner+"'::uuid and local_date='2026-01-15'"),'done|45|Asia/Ho_Chi_Minh');
+  assert.equal(dbProof("select target_days::text from public.user_preferences where user_id='"+owner+"'::uuid"),'4');
+  phase=name+':account_reimport_idempotent';
+  await reimport(extra,'extra.json');await hasText(page,'[data-reimport-status]','Tệp này đã được nhập vào tài khoản');
+  assert.equal(dbProof("select count(*)::text from public.match_records where user_id='"+owner+"'::uuid"),'1');
   phase=name+':delete_ui_phrase_gate';await page.locator('[data-account-delete] summary').click();
   const seen=await mailIds(email);await until(()=>page.locator('[data-delete-send]').isEnabled(),70000);await page.locator('[data-delete-send]').click();await hasText(page,'[data-delete-status]','Mã xác nhận xóa đã được gửi');
   const code=await newOtp(email,seen);await page.locator('[data-delete-otp]').fill(code);await page.locator('[data-delete-phrase]').fill('xoa');assert.equal(await page.locator('[data-delete-confirm]').isDisabled(),true);
@@ -163,7 +180,7 @@ async function deleteAccountUI(browser,name,host){
   assert.equal(dbProof("select (select count(*) from public.user_preferences where user_id='"+owner+"'::uuid)+(select count(*) from pickleup_private.sync_changes where user_id='"+owner+"'::uuid)+(select count(*) from pickleup_private.sync_heads where user_id='"+owner+"'::uuid)"),'0');
   assert.equal(dbProof("select count(*)::text from public.video_analyses where user_id='"+owner+"'::uuid"),'0');
   assert.equal(host.state.rpc.filter(r=>r.name==='delete_own_account').length>=1,true);
-  process.stdout.write('PASS '+name+': video summaries saved, listed after reload and deleted through the real RPCs (offline sends nothing); account export downloads own rows only; self-service deletion with real second OTP, phrase gate, own Auth user and server rows incl. video summaries removed, local session cleared\n');
+  process.stdout.write('PASS '+name+': video summaries saved, listed after reload and deleted through the real RPCs (offline sends nothing); account export downloads own rows only and re-imports only what the account lacks, once; self-service deletion with real second OTP, phrase gate, own Auth user and server rows incl. video summaries removed, local session cleared\n');
  }finally{await context.close()}
 }
 async function purgeProductUI(browser,name,host){
