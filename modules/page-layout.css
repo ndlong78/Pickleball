@@ -225,6 +225,13 @@ html.pickleup-routing .hero[data-page-current]+main .page-header{margin-top:18px
 
 /* V5.21 Academy coach video: click-to-load YouTube facade, 16:9, thumb-friendly. */
 #academyDetail .lesson-video{margin:14px 0}
+#academyDetail .lesson-anim{margin:12px 0;min-width:0}
+#academyDetail .lesson-anim-open,#academyDetail .lesson-anim-controls button{min-height:44px;padding:8px 14px;border-radius:999px;border:1px solid #cddfc4;background:#fff;color:#254435;font-weight:700}
+#academyDetail .lesson-anim-svg{width:100%;max-width:500px;display:block;margin:8px auto;border-radius:12px}
+#academyDetail .lesson-anim-caption{min-height:3em;margin:6px 0;font-weight:600;overflow-wrap:anywhere}
+#academyDetail .lesson-anim-controls{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+#academyDetail .lesson-anim-controls button:disabled{opacity:.5}
+#academyDetail .lesson-anim-count{color:#4d6a5a;font-size:.9em}
 #academyDetail .lesson-video-tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
 #academyDetail .lesson-video-tabs button{min-height:44px;padding:8px 14px;border-radius:999px;border:1px solid #cddfc4;background:#fff;color:#254435;font-weight:700}
 #academyDetail .lesson-video-tabs button[aria-pressed=true]{background:#10292a;color:#c9fa74;border-color:#10292a}

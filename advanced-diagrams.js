@@ -20,5 +20,7 @@ function make(session){
  const pathway='<path d="M'+a[0]+' '+a[1]+' Q175 166 '+b[0]+' '+b[1]+'" fill="none" stroke="#fff2a7" stroke-width="4" stroke-dasharray="7 6"/><circle cx="'+a[0]+'" cy="'+a[1]+'" r="8" fill="#fff" stroke="#143b36" stroke-width="2"/><circle cx="'+friend[0]+'" cy="'+friend[1]+'" r="7" fill="#a8d2ec" stroke="#143b36" stroke-width="2"/><rect x="'+(b[0]-18)+'" y="'+(b[1]-11)+'" width="36" height="22" fill="#b8ef49" opacity=".85" rx="4"/>';
  return '<svg viewBox="0 0 360 370" role="img" aria-label="Sơ đồ chiến thuật: '+p.label+'" style="width:100%;max-width:420px;display:block;margin:12px auto;border-radius:12px"><rect width="360" height="370" rx="12" fill="#e8f2e8"/>'+court+pathway+'<text x="44" y="30" fill="#fff" font-size="11">Đối thủ</text><text x="44" y="150" fill="#203b32" font-size="10">KITCHEN</text><text x="44" y="184" fill="#203b32" font-size="10">KITCHEN</text><text x="38" y="355" fill="#25493d" font-size="11">● Trắng: người tập · Xanh: đồng đội · Lục: hướng bóng</text></svg>';
 }
+/* V5.43: shared with the lesson animation so both always point at the same target. */
+make.geometry=session=>{const p=config[session.focus];return p?{from:p.from.slice(),to:p.to.slice(),other:p.other.slice(),label:p.label}:null};
 root.PICKLEUP_ADVANCED_COURT=make;
 })(typeof window==="undefined"?globalThis:window);

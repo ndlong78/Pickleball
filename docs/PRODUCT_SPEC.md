@@ -31,6 +31,8 @@ PickleUp là web/PWA huấn luyện **pickleball bằng tiếng Việt**, dùng 
 
 **Trang bài Học viện (V5.20):** nội dung trước điều khiển; tầng 1 hiện sơ đồ, 3 điểm cần nhớ và một hành động "Bắt đầu tập" (chỉ mở chế độ tập trung, không lưu/xác nhận); tầng 2 thu gọn gồm luật theo kỹ năng (tự mở cho 1.0–2.5), lỗi thường gặp, chuẩn bị và lộ trình 60 phút.
 
+**Hình động sơ đồ sân (V5.43.0, [ADR-0013](decisions/0013-lesson-animation.md)):** dưới sơ đồ tĩnh có nút "Xem hình động". Hình động chạy từng bước: vị trí người chơi, đường bóng, điểm nảy, vùng mục tiêu (cùng chỗ với sơ đồ tĩnh); phụ đề là 3 điểm cần nhớ, bước cuối là phần kiểm tra. Có tạm dừng, bước trước/sau, chế độ giảm chuyển động; dừng khi rời trang; chạy offline. Ghi rõ là sơ đồ minh họa, không thay hướng dẫn kỹ thuật của HLV. Không lưu gì, không tính là buổi đã tập.
+
 `modules/page-catalog.js` là nguồn đúng cuối cùng cho danh mục route/section. Từ V5.18, menu chính và dock dùng 4 tab (`home`, `academy`, `court`, `progress`) cộng menu **Thêm** (`journey`, `coach`, `matches`, `video` từ V5.37, `settings`); không bỏ route nào. Cả menu điều hướng chính, menu cố định và link sâu `?page=...#section` phải hoạt động, kể cả khi đổi trang rồi quay lại. `journey` là trang mới **thêm vào**, không thay thế các trang chuyên môn.
 
 **Phân biệt:** lộ trình roadmap tới 5.0 là định hướng nội dung; đừng viết rằng thư viện đã có bài đến 5.0 khi thực tế chưa có.

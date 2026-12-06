@@ -22,3 +22,4 @@ Quy ước:
 | [0010](0010-offline-session-hold.md) | Giữ phiên khi ngoại tuyến: token hết hạn không làm mất quyền lưu trên sân | active | 05/12/2026 |
 | [0011](0011-default-timezone-vietnam.md) | Múi giờ mặc định cho check-in: Asia/Ho_Chi_Minh (GMT+7) | active | 05/12/2026 |
 | [0012](0012-account-reimport.md) | Nhập lại tệp tải dữ liệu tài khoản: chỉ thêm phần tài khoản thiếu, không ghi đè, không khôi phục bản ghi đã xóa | active | 06/12/2026 |
+| [0013](0013-lesson-animation.md) | Hướng dẫn bằng hình: hình động sơ đồ sân trong app (H1), video quay thật qua `media[]` (H2); không dùng video máy tạo cho kỹ thuật | active | 06/12/2026 |

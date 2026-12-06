@@ -39,6 +39,7 @@ Mục G2 trong [kế hoạch 12/2026–05/2027](PLAN_2026-12_2027-05.md). Playwr
 | B7 | (Nếu máy có dữ liệu cũ từ trước khi có tài khoản) | Được **mời** nhập, có xem trước; không tự nhập |
 | B8 | (Từ V5.41.3) Đã đăng nhập, bật chế độ máy bay **hơn 1 giờ** (hoặc qua đêm), đóng hẳn rồi mở lại ứng dụng; check-in ở Hành trình; tắt chế độ máy bay | Mở được ngay, không treo; Dữ liệu → Tài khoản ghi "đang ngoại tuyến"; check-in "chờ đồng bộ", rồi tự gửi khi có mạng; không phải đăng nhập lại |
 | B9 | (Từ V5.42.0) Dữ liệu → Tài khoản: tải toàn bộ dữ liệu, rồi ở "Nhập lại tệp dữ liệu tài khoản" chọn chính tệp đó trên điện thoại, bấm Xem trước | Chọn được tệp từ Tệp/Files; báo "Tài khoản đã có mọi bản ghi…", nút Nhập khóa; không có bản trùng trong Tiến bộ/Thi đấu |
+| B10 | (Từ V5.43.0) Học viện: mở 6 bài khác kỹ năng (giao, trả, dink, volley, di chuyển, chiến thuật) và một bài 4.0–5.0, bấm "Xem hình động"; thử thêm khi bật "Giảm chuyển động" của máy | Chạy mượt, phụ đề đọc được, nút bấm dễ; đường bóng đúng luật (giao chéo, nảy trước khi trả, volley ngoài kitchen); giảm chuyển động thì không tự chạy |
 
 ## C. Luồng tập (Hành trình 6 bước)
 | ID | Thao tác | Kết quả mong đợi |

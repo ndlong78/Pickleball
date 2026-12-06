@@ -270,6 +270,7 @@ function lessonMarkup(x,court){
   +'<h3>Tuần '+x.week+' · '+esc(x.title)+'</h3><p class="sub">'+esc(x.goal)+'</p>'
   +'<p class="lesson-meta"><span>⏱ '+view.minutes+' phút · '+view.parts+' phần</span><span>🎯 '+esc(x.zone||'Trong sân đối phương')+'</span></p></header>'
   +court
+  +(window.PickleUpLessonAnimation?.markup(x)||'')
   +videoMarkup(x)
   +'<section class="lesson-cues" aria-label="Điểm cần nhớ"><h4>Điểm cần nhớ</h4><ol>'+view.cues.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ol></section>'
   +'<div class="lesson-cta"><button type="button" class="primary" data-lesson-start>▶ Bắt đầu tập</button>'
@@ -280,6 +281,11 @@ function lessonMarkup(x,court){
   +more('timeline','Lộ trình buổi '+view.minutes+' phút ('+view.parts+' phần)',timeline,false)
   +'<p class="sub">Giáo án và ngưỡng kiểm tra là tham khảo; xếp hạng 3.0/4.0 cần kiểm chứng trong thi đấu thực tế.</p>';
 }
+// V5.43 (ADR-0013): the court animation opens only on request; it reads the lesson shown, never saves anything.
+detail.addEventListener('click',event=>{
+ const button=event.target.closest?.('[data-anim-open]');if(!button)return;
+ const x=get(),section=button.closest('[data-lesson-animation]');if(x&&section)window.PickleUpLessonAnimation?.open(section,x);
+});
 // The start action reuses the existing focus mode; it never saves or confirms anything.
 detail.addEventListener('click',event=>{
  if(!event.target.closest?.('[data-lesson-start]'))return;
