@@ -62,7 +62,7 @@ async function build({auth,owner,now=new Date(),version=root.PICKLEUP_BUILD||nul
  return {
   app:"PickleUp",kind:"account-export",schemaVersion:1,exportedAt:new Date(now).toISOString(),appVersion:version,
   account:{id:owner},serverRevision:highWater,
-  note:"Bản sao dữ liệu tài khoản tại thời điểm tải, chỉ để lưu giữ. Chưa phải tệp nhập lại được. Bản ghi đã xóa không có trong tệp (chỉ đếm). Video không bao giờ được lưu nên không có trong tệp.",
+  note:"Bản sao dữ liệu tài khoản tại thời điểm tải, Nhập lại được qua Dữ liệu → Tài khoản → Nhập lại tệp dữ liệu tài khoản: chỉ thêm bản ghi đang thiếu, số đo video chưa nhập lại. Bản ghi đã xóa không có trong tệp (chỉ đếm). Video không bao giờ được lưu nên không có trong tệp.",
   counts,deletedNotIncluded:deleted,
   data,
   videoAnalyses:video.available?video.rows:null
