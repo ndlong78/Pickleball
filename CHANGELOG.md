@@ -6,7 +6,9 @@ Bản mới nhất đứng đầu. Mỗi bản phát hành thêm một mục ở
 
 ## Các bản phát hành (V5.15 trở đi)
 
-**V5.42.0 — 06/12/2026 (đang PR):** Nhập lại tệp "Tải toàn bộ dữ liệu tài khoản" (B5, [ADR-0012](docs/decisions/0012-account-reimport.md)): Dữ liệu → Tài khoản → chọn tệp, xem trước, xác nhận; chỉ thêm bản ghi tài khoản đang thiếu, không ghi đè, không khôi phục bản ghi đã xóa, nhập lại không tạo bản trùng. Dùng bộ nhập nguyên tử sẵn có, không đổi backend. [Release notes](docs/releases/RELEASE_V5.42.0.md)
+**V5.43.0 — 06/12/2026 (đang PR):** Học viện: nút "Xem hình động" cho cả 120 bài (H1, [ADR-0013](docs/decisions/0013-lesson-animation.md)) — sơ đồ sân chuyển động từng bước với vị trí người chơi, đường bóng, điểm nảy và vùng mục tiêu (cùng chỗ với sơ đồ tĩnh), phụ đề là 3 điểm cần nhớ. Đúng luật (giao chéo, nảy trước khi trả, volley ngoài kitchen), chạy offline, có chế độ giảm chuyển động. [Release notes](docs/releases/RELEASE_V5.43.0.md)
+
+**V5.42.0 — 06/12/2026 (đã phát hành, #101):** Nhập lại tệp "Tải toàn bộ dữ liệu tài khoản" (B5, [ADR-0012](docs/decisions/0012-account-reimport.md)): Dữ liệu → Tài khoản → chọn tệp, xem trước, xác nhận; chỉ thêm bản ghi tài khoản đang thiếu, không ghi đè, không khôi phục bản ghi đã xóa, nhập lại không tạo bản trùng. Dùng bộ nhập nguyên tử sẵn có, không đổi backend. [Release notes](docs/releases/RELEASE_V5.42.0.md)
 
 **V5.41.4 — 05/12/2026 (đã phát hành, #100):** Múi giờ mặc định cho check-in là Asia/Ho_Chi_Minh (GMT+7): check-in mở ngay sau đăng nhập, không phải xác nhận múi giờ; đổi được trong Dữ liệu. Theo yêu cầu owner ([ADR-0011](docs/decisions/0011-default-timezone-vietnam.md)). Múi giờ đã chọn trước đây giữ nguyên; không còn sao chép múi giờ thiết bị. Bộ nhập dữ liệu cũ điền sẵn Asia/Ho_Chi_Minh.
 

@@ -1,5 +1,7 @@
 # Brief: hướng dẫn bằng hình động cho 120 bài Học viện (giao cho Codex)
 
+**Trạng thái:** H1 đã làm ở V5.43.0 cho trang Học viện ([ADR-0013](decisions/0013-lesson-animation.md)); hình động ở màn Trên sân (`practice-runner.js`, giáo án cá nhân, [PROD-04]) và H2 còn lại.
+
 Lập ngày 06/12/2026 theo yêu cầu owner: "thiết kế và làm video hướng dẫn tập pickleball theo các bài hướng dẫn", hoặc viết kịch bản để Codex thực hiện. Tài liệu này là **đề bài cho agent thực hiện**. Agent đọc AGENTS.md trước; mọi quy tắc ở đó vẫn áp dụng.
 
 ## 0. Hiện trạng (đã kiểm trên `main` 3ef54b2)

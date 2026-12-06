@@ -61,7 +61,7 @@ Ký hiệu:
 | # | Việc |
 |---|---|
 | A5 | HLV người duyệt 40 bài 4.0–5.0 và các ngưỡng 11/14/16. Agent sửa theo góp ý và bỏ nhãn "chưa HLV duyệt" ở phần đã duyệt. |
-| B7 | Hướng dẫn bằng hình: H1 hình động sơ đồ sân cho 120 bài (agent/Codex), H2 video quay thật theo kịch bản sinh tự động (owner/HLV quay). Đề bài: [LESSON_ANIMATION_BRIEF](LESSON_ANIMATION_BRIEF.md). |
+| B7 | Hướng dẫn bằng hình: H1 hình động sơ đồ sân cho 120 bài (agent/Codex), H2 video quay thật theo kịch bản sinh tự động (owner/HLV quay). Đề bài: [LESSON_ANIMATION_BRIEF](LESSON_ANIMATION_BRIEF.md). **H1 xong phần mã: V5.43.0** ([ADR-0013](decisions/0013-lesson-animation.md), trang Học viện); còn: hình động ở màn Trên sân, H2 (cần người quay), owner xem trên điện thoại (checklist B10). |
 
 ## Bước 6 — Hạ tầng CI (owner cần sửa ruleset)
 | # | Việc |
