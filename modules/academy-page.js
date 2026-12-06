@@ -76,7 +76,7 @@ function refreshLearning(){
  const unavailable=scoreUnavailable();
  progress.textContent=unavailable?'Chưa đọc được tiến độ tài khoản.':'Đã ghi kết quả '+complete.size+'/'+total+' bài học';
  const last=data.find(x=>x.id===resumedId);
- resume.textContent=plans?.isAccount()&&['loading','error','needs_review','deleted'].includes(plans.academySelection().status)?plans.selectionNotice():last?'Bài gần nhất: Tuần '+last.week+' · '+last.title:'Bạn chưa chọn bài học trước đó.';
+ resume.textContent=plans?.isAccount()&&['loading','error','needs_review','deleted'].includes(plans.academySelection().status)?plans.selectionNotice():last?'Bài gần nhất: Bài '+last.week+' · '+last.title:'Bạn chưa chọn bài học trước đó.';
  resumeButton.disabled=!last;
  next.disabled=unavailable||complete.size>=total;
  updateRecommendation();
@@ -90,7 +90,7 @@ function updateRecommendation(){
  const result=recommendedLesson();
  document.getElementById('academyRecommendReason').textContent=result.reason;
  document.getElementById('academyTrendText').textContent=result.trend;
- document.getElementById('academyRecommendLesson').textContent=result.lesson?'Tuần '+result.lesson.week+' · '+result.lesson.title:'Chưa có giáo án.';
+ document.getElementById('academyRecommendLesson').textContent=result.lesson?'Bài '+result.lesson.week+' · '+result.lesson.title:'Chưa có giáo án.';
  document.getElementById('academyRecommendOpen').disabled=!result.lesson;
 }
 document.getElementById('academyRecommendOpen').addEventListener('click',()=>{const x=recommendedLesson().lesson;if(x)visitLesson(x.id)});
@@ -216,7 +216,7 @@ function choose(){
   if(!cachedOptions.has(selected)){
    const f=data.filter(x=>selected==='all'||x.level===selected);
    const fragment=document.createDocumentFragment();
-   f.forEach(x=>{const option=document.createElement('option');option.value=x.id;option.textContent='Tuần '+x.week+' · '+x.skillName+' · '+x.title;fragment.append(option)});
+   f.forEach(x=>{const option=document.createElement('option');option.value=x.id;option.textContent='Bài '+x.week+' · '+x.skillName+' · '+x.title;fragment.append(option)});
    cachedOptions.set(selected,fragment.cloneNode(true));
   }
   weeks.replaceChildren(cachedOptions.get(selected).cloneNode(true));
@@ -267,7 +267,7 @@ function lessonMarkup(x,court){
   +block(6,'Kiểm tra',esc(x.assessment.instruction)+' Mục tiêu tham khảo: '+x.assessment.target+'/20.')
   +block(5,'Thả lỏng','Đi bộ nhẹ, thả lỏng vai và chân, uống nước.');
  return '<header class="lesson-head"><p class="kicker">Cấp độ '+esc(x.level)+(x.skillName?' · '+esc(x.skillName):'')+'</p>'
-  +'<h3>Tuần '+x.week+' · '+esc(x.title)+'</h3><p class="sub">'+esc(x.goal)+'</p>'
+  +'<h3>Bài '+x.week+' · '+esc(x.title)+'</h3><p class="sub">'+esc(x.goal)+'</p>'
   +'<p class="lesson-meta"><span>⏱ '+view.minutes+' phút · '+view.parts+' phần</span><span>🎯 '+esc(x.zone||'Trong sân đối phương')+'</span></p></header>'
   +court
   +(window.PickleUpLessonAnimation?.markup(x)||'')

@@ -56,11 +56,11 @@ for(const width of [390,820,1180,1440]){
    await page.locator("#jDone").click();
    await expect(page.locator("#jPostSession")).toBeVisible();
    await expect(page.locator("#jPostMinutes")).toHaveText("35 phút thực tế hôm nay");
-   await expect(page.locator("#jPostLesson")).toContainText("Tuần 1");
+   await expect(page.locator("#jPostLesson")).toContainText("Bài 1");
    await expect(page.locator("#jPostWeek")).toContainText("1/3");
    await page.evaluate(()=>localStorage.setItem("pickleup_academy_last_lesson_v4","PU-002"));
    await page.reload();
-   await expect(page.locator("#jPostLesson")).toContainText("Tuần 1");
+   await expect(page.locator("#jPostLesson")).toContainText("Bài 1");
    await page.locator("#jTodayMinutes").fill("60");
    await page.locator("#jDone").click();
    await expect(page.locator("#jPostMinutes")).toContainText("60 phút");

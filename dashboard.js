@@ -36,18 +36,18 @@ function draw(){
  skills.replaceChildren(skillFragment);
  const note=$("dbRecommendation");
  if(!count){note.textContent="Chưa có dữ liệu luyện tập. Hãy hoàn thành bài kiểm tra cuối buổi và lưu kết quả trong Học viện."; }
- else{const candidates=sessions.filter(s=>s.skill===weakest&&(activeLevel==="all"||s.level===activeLevel)&&!data.some(x=>x.s.id===s.id));const target=candidates[0];note.textContent="Kỹ năng có tỷ lệ đạt mục tiêu thấp nhất trong dữ liệu hiện tại: "+names[weakest]+". "+(target?"Gợi ý bài tiếp theo: tuần "+target.week+" – "+target.title+".":"Bạn đã ghi nhận tất cả các bài thuộc kỹ năng này.")+" Các bài ở cấp độ khác nhau không có độ khó tương đương; nên chọn một cấp độ để so sánh.";}
+ else{const candidates=sessions.filter(s=>s.skill===weakest&&(activeLevel==="all"||s.level===activeLevel)&&!data.some(x=>x.s.id===s.id));const target=candidates[0];note.textContent="Kỹ năng có tỷ lệ đạt mục tiêu thấp nhất trong dữ liệu hiện tại: "+names[weakest]+". "+(target?"Gợi ý bài tiếp theo: Bài "+target.week+" – "+target.title+".":"Bạn đã ghi nhận tất cả các bài thuộc kỹ năng này.")+" Các bài ở cấp độ khác nhau không có độ khó tương đương; nên chọn một cấp độ để so sánh.";}
  const trend=$("dbTrend");trend.replaceChildren();
  if(!count){trend.append(node("p","sub","Lưu kết quả ít nhất một buổi để xem lịch sử tiến bộ."));}
  else{
   const scroll=node("div","db-trend-scroll");const chart=node("div","db-chart");
   const fragment=document.createDocumentFragment();
-  data.forEach(x=>{const col=node("div","db-column");const val=node("strong","",x.r.score*5+"%");const bar=node("div","db-vbar");bar.style.height=Math.max(2,x.r.score*5)+"%";bar.title="Tuần "+x.s.week+": "+x.r.score+"/20";const label=node("span","","T"+x.s.week);col.append(val,bar,label);fragment.append(col)});
+  data.forEach(x=>{const col=node("div","db-column");const val=node("strong","",x.r.score*5+"%");const bar=node("div","db-vbar");bar.style.height=Math.max(2,x.r.score*5)+"%";bar.title="Bài "+x.s.week+": "+x.r.score+"/20";const label=node("span","","B"+x.s.week);col.append(val,bar,label);fragment.append(col)});
   chart.append(fragment);
   scroll.append(chart);trend.append(scroll);
-  const legend=node("p","sub","Mỗi cột là kết quả gần nhất đã lưu của một tuần giáo án; không phải biểu đồ nhiều lần tập trong cùng một tuần.");trend.append(legend);
+  const legend=node("p","sub","Mỗi cột là kết quả gần nhất đã lưu của một bài giáo án; không phải biểu đồ nhiều lần tập cùng một bài.");trend.append(legend);
  }
- const latest=$("dbLast");if(count){const q=data[data.length-1];latest.textContent="Buổi gần nhất trong lộ trình có dữ liệu: tuần "+q.s.week+" · "+q.r.score+"/20."}else latest.textContent="Chưa có buổi tập được ghi nhận.";
+ const latest=$("dbLast");if(count){const q=data[data.length-1];latest.textContent="Buổi gần nhất trong lộ trình có dữ liệu: bài "+q.s.week+" · "+q.r.score+"/20."}else latest.textContent="Chưa có buổi tập được ghi nhận.";
 }
 (window.PICKLEUP_READY || (fn=>document.addEventListener("DOMContentLoaded",fn)))(()=>{
 if(!$("dbSkills"))return;

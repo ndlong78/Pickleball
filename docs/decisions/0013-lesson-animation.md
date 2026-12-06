@@ -23,3 +23,6 @@
 ## Hệ quả
 - Cả 120 bài có hướng dẫn bằng hình ngay, thêm khoảng 6,6 KB gzip, chỉ nạp ở trang Học viện.
 - Hình động là sơ đồ: không thay video thật hay HLV. Bài 4.0–5.0 vẫn giữ nhãn chưa HLV duyệt ([PROD-08]).
+
+## Bổ sung V5.43.1 — xuất MP4
+- Owner muốn video thật để đăng YouTube: xuất mỗi bài thành MP4 sơ đồ sân bằng chính mã hình động (`scripts/render-lesson-videos.cjs`, workflow thủ công `lesson-videos`), kèm kịch bản quay người thật cho H2. Không upload tự động, không secret. Cách dùng: [LESSON_VIDEOS](../LESSON_VIDEOS.md).

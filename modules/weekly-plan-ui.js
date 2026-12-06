@@ -41,7 +41,7 @@ function draw(){
   if(day.kind==="rest"){card.append(textNode("p","sub","Ngày hồi phục: đi bộ nhẹ hoặc vận động linh hoạt thoải mái, không bắt buộc luyện kỹ thuật."));}
   else {
    card.append(textNode("strong","wp-duration",day.minutes+" phút · "+(day.skillName||"Luyện cơ bản")));
-   if(day.lessonId)card.append(textNode("p","wp-reason","Tuần "+day.lessonWeek+" · "+day.lessonTitle+" — "+day.reason));
+   if(day.lessonId)card.append(textNode("p","wp-reason","Bài "+day.lessonWeek+" · "+day.lessonTitle+" — "+day.reason));
    else card.append(textNode("p","sub",day.reason));
    const b=day.blocks;
    card.append(textNode("p","wp-blocks","Khởi động "+b[0]+"′ · Kỹ thuật "+b[1]+"′ · Kiểm tra "+b[2]+"′ · Thả lỏng "+b[3]+"′"));

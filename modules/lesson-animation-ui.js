@@ -100,7 +100,9 @@ function player(host,lesson){
  next.addEventListener("click",()=>{stop();show(Math.min(plan.steps.length-1,index+1),1)});
  show(0,reduce?1:0);
  if(reduce)play.textContent="▶ Xem từng bước";
- return {plan,begin,stop,get playing(){return playing},get index(){return index}};
+ // seek: draws one exact frame (step i, progress t in 0..1); used by the video export (scripts/render-lesson-videos.cjs).
+ function seek(i,t){stop();show(Math.max(0,Math.min(plan.steps.length-1,i)),Math.max(0,Math.min(1,t)))}
+ return {plan,begin,stop,seek,get playing(){return playing},get index(){return index}};
 }
 
 function markup(lesson){
