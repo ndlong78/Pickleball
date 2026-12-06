@@ -8,8 +8,8 @@ const doc=root.document,host=doc.getElementById("accountImport");
 if(!host||host.dataset.bound)return;host.dataset.bound="1";
 const $=s=>host.querySelector(s);
 const file=$("[data-reimport-file]"),preview=$("[data-reimport-preview]"),summary=$("[data-reimport-summary]"),consent=$("[data-reimport-consent]"),
- quarantineBox=$("[data-reimport-quarantine]"),quarantineRow=$("[data-reimport-quarantine-row]"),start=$("[data-reimport-start]"),status=$("[data-reimport-status]");
-const core=root.PickleUpAccountImportCore;
+ quarantineBox=$("[data-reimport-quarantine]"),quarantineRow=$("[data-reimport-quarantine-row]"),videoRow=$("[data-reimport-video-row]"),videoBox=$("[data-reimport-video]"),videoCount=$("[data-reimport-video-count]"),start=$("[data-reimport-start]"),status=$("[data-reimport-status]");
+const core=root.PickleUpAccountImportCore,videoCore=root.PickleUpVideoReimportCore;
 const LABELS={user_preferences:"Mục tiêu và lịch tập",user_selections:"Bài/giáo án đang chọn",profiles:"Hồ sơ",practice_checkins:"Check-in buổi tập",personal_plans:"Giáo án cá nhân",
  academy_attempts:"Điểm Học viện",skill_assessments:"Đánh giá kỹ năng",training_entries:"Nhật ký tập",match_records:"Trận đấu",legacy_score_snapshots:"Điểm từ bản cũ",
  video_analyses:"Số đo video",legacy_imports:"Lịch sử nhập dữ liệu",legacy_import_items:"Lịch sử nhập dữ liệu"};
@@ -20,23 +20,28 @@ const MESSAGES={malformed_json:"Tệp không phải JSON hợp lệ.",duplicate_
  invalid:"Máy chủ từ chối một nhóm bản ghi; nhóm đó không được ghi. Đã dừng.",needs_review:"Số liệu chưa khớp; đã dừng và giữ checkpoint.",checkpoint_changed:"Có phiên nhập dở của tệp khác. Chọn đúng tệp đó để tiếp tục.",
  local_conflict:"Một tab khác đang nhập. Đóng tab đó rồi thử lại.",reconcile_error:"Đối chiếu sau khi nhập chưa khớp. Không mất dữ liệu; báo lỗi kèm tệp.",unavailable:"Máy chủ tạm thời không sẵn sàng. Thử lại sau.",
  upgrade_required:"Cần cập nhật ứng dụng. Tải lại trang.",limit_exceeded:"Tài khoản quá lớn để đọc một lần.",pilot_disabled:"Chức năng nhập đang tắt.",busy:"Đang nhập; chờ xong."};
-let auth=null,database=null,owner=null,text="",plan=null,controller=null,busy=false,gen=0;
+let auth=null,database=null,owner=null,text="",plan=null,videoPlan=null,controller=null,busy=false,gen=0;
 const enabled=()=>root.PICKLEUP_IMPORT_CONFIG?.enabled===true&&root.PICKLEUP_AUTH_CONFIG?.enabled===true;
 function paint(){
  host.hidden=!owner||!enabled();
  file.disabled=busy||!owner;preview.disabled=busy||!owner||!text;
  const invalid=plan?.counts.invalid||0;quarantineRow.hidden=!invalid;
- start.disabled=busy||!plan||plan.owner!==owner||plan.items.length===0||!consent.checked||invalid>0&&!quarantineBox.checked;
+ const videoAdd=videoPlan?.add.length||0;videoRow.hidden=!videoAdd;videoCount.textContent=String(videoAdd);
+ const records=(plan?.items.length||0)>0,videos=videoAdd>0&&videoBox.checked;
+ start.disabled=busy||!plan||plan.owner!==owner||!(records||videos)||!consent.checked||records&&invalid>0&&!quarantineBox.checked;
 }
-function reset(keepText=false){gen++;controller?.close();controller=null;plan=null;consent.checked=false;quarantineBox.checked=false;summary.replaceChildren();if(!keepText)text="";paint()}
+function reset(keepText=false){gen++;controller?.close();controller=null;plan=null;videoPlan=null;consent.checked=false;quarantineBox.checked=false;videoBox.checked=false;summary.replaceChildren();if(!keepText)text="";paint()}
 function render(p){
  summary.replaceChildren();
  const tally=core.summarize(p),list=doc.createElement("ul");
  for(const [kind,t] of Object.entries(tally)){
+  if(kind==="video_analyses"&&videoPlan?.available)continue;
   const parts=[];if(t.add)parts.push("thêm "+t.add);if(t.already)parts.push("đã có "+t.already);if(t.differs)parts.push("khác, giữ bản trong tài khoản "+t.differs);
   if(t.deleted)parts.push("đã xóa trong tài khoản, không khôi phục "+t.deleted);if(t.invalid)parts.push("lỗi, không nhập "+t.invalid);if(t.skipped)parts.push("giữ trong tệp "+t.skipped);
   const li=doc.createElement("li");li.textContent=(LABELS[kind]||kind)+": "+parts.join(" · ");list.appendChild(li);
  }
+ if(videoPlan?.available&&videoPlan.total){const parts=[];if(videoPlan.add.length)parts.push("thêm được "+videoPlan.add.length+" (chỉ khi chọn ô bên dưới)");if(videoPlan.already)parts.push("đã có "+videoPlan.already);if(videoPlan.invalid)parts.push("lỗi, không nhập "+videoPlan.invalid);
+  const li=doc.createElement("li");li.textContent=LABELS.video_analyses+": "+parts.join(" · ");list.appendChild(li)}
  const head=doc.createElement("p");head.textContent="Sẽ thêm "+p.items.length+" bản ghi tài khoản chưa có. Không bản ghi nào trong tài khoản bị ghi đè hoặc xóa.";
  summary.append(head,list);
 }
@@ -59,25 +64,48 @@ preview.addEventListener("click",()=>{
   status.textContent="Đang so với dữ liệu trên máy chủ…";
   const created=root.PickleUpImportController.create({auth,repository:database,owner,core,enabled,onProgress:p=>{if(controller===created)status.textContent="Đã nhập "+p.completed+"/"+p.total+" bản ghi…"}});controller=created;
   const restored=await created.restore(await core.identity(text,{owner}));if(stamp!==gen)return;
+  videoPlan=await videoPreview();if(stamp!==gen)return;
+  const videoNote=videoPlan?.add.length?" Có "+videoPlan.add.length+" số đo video tài khoản chưa có; chọn ô bên dưới nếu muốn thêm lại.":"";
   if(restored){
    plan=restored.plan;render({...plan,rows:restored.report});
-   status.textContent=restored.phase==="complete"?"Tệp này đã được nhập vào tài khoản. Nhập lại sẽ không thêm gì.":"Có phiên nhập dở của tệp này. Xác nhận để tiếp tục đúng các bản ghi đã duyệt; không bị nhập trùng.";
+   status.textContent=restored.phase==="complete"?"Tệp này đã được nhập vào tài khoản. Nhập lại sẽ không thêm gì."+videoNote:"Có phiên nhập dở của tệp này. Xác nhận để tiếp tục đúng các bản ghi đã duyệt; không bị nhập trùng.";
    if(restored.phase==="complete")plan={...plan,items:[]};return;
   }
   const remote=await created.remote(),p=await core.prepare(text,{owner,remote});if(stamp!==gen)return;
   plan=p;render(p);
-  status.textContent=p.items.length?"Xem trước sẵn sàng. Chưa có gì được ghi vào tài khoản.":"Tài khoản đã có mọi bản ghi nhập được từ tệp này. Không cần nhập.";
+  status.textContent=p.items.length?"Xem trước sẵn sàng. Chưa có gì được ghi vào tài khoản.":"Tài khoản đã có mọi bản ghi nhập được từ tệp này."+(videoNote||" Không cần nhập.");
  });
 });
-for(const box of [consent,quarantineBox])box.addEventListener("change",paint);
+async function videoPreview(){
+ if(!videoCore||typeof auth?.videoRpc!=="function"||!root.PickleUpAccountExport?.videoAll)return null;
+ const rows=JSON.parse(text).videoAnalyses;if(!Array.isArray(rows)||!rows.length)return null;
+ const remote=await root.PickleUpAccountExport.videoAll(auth,owner,{});
+ return remote.available?videoCore.plan(rows,remote.rows):null;
+}
+const VIDEO_STOP={quota_exceeded:"Tài khoản đã đủ 2000 số đo video; phần còn lại không được thêm.",auth_required:"Phiên đăng nhập đã hết hạn.",upgrade_required:"Cần cập nhật ứng dụng.",
+ unavailable:"Máy chủ tạm thời không sẵn sàng.",network_error:"Lỗi mạng.",account_changed:"Tài khoản đã đổi; đã dừng."};
+for(const box of [consent,quarantineBox,videoBox])box.addEventListener("change",paint);
 start.addEventListener("click",()=>{
- if(start.disabled)return;const approved=plan;
+ if(start.disabled)return;const approved=plan,videos=videoBox.checked?videoPlan:null,who=owner;
  task(async stamp=>{
-  await controller.prepare(approved);
-  const done=await controller.run({manifestHash:approved.manifestHash,rescueSaved:true,acceptQuarantine:quarantineBox.checked});if(stamp!==gen)return;
-  const added=(done.counts?.applied??approved.items.length);
-  status.textContent="Đã nhập xong: thêm "+added+" bản ghi vào tài khoản. Nhập lại cùng tệp sẽ không thêm gì.";
-  plan={...approved,items:[]};consent.checked=false;
+  const parts=[];let stopped=false;
+  if(approved.items.length){
+   await controller.prepare(approved);
+   const done=await controller.run({manifestHash:approved.manifestHash,rescueSaved:true,acceptQuarantine:quarantineBox.checked});if(stamp!==gen)return;
+   parts.push("thêm "+(done.counts?.applied??approved.items.length)+" bản ghi vào tài khoản");
+   plan={...approved,items:[]};
+  }
+  if(videos?.add.length){
+   // ADR-0012 (bổ sung V5.45): one record_video_analysis per row, idempotent; a second run adds nothing.
+   const r=await videoCore.run(videos.add,(method,args)=>auth.videoRpc(who,method,args),{isCurrent:()=>stamp===gen&&owner===who,
+    onProgress:(n,total)=>{if(stamp===gen)status.textContent="Đang thêm số đo video "+n+"/"+total+"…"}});
+   if(stamp!==gen)return;
+   parts.push("thêm "+r.added+" số đo video"+(r.already?" ("+r.already+" đã có)":"")+(r.refused?", "+r.refused+" bị máy chủ từ chối":""));
+   if(r.stopped){stopped=true;parts.push("dừng: "+(VIDEO_STOP[r.stopped]||r.stopped)+" Chọn lại tệp và Xem trước để tiếp tục; không bị nhập trùng.")}
+   videoPlan={...videos,add:[]};videoBox.checked=false;
+  }
+  status.textContent=(stopped?"Đã nhập một phần: ":"Đã nhập xong: ")+parts.join("; ")+(stopped?"":". Nhập lại cùng tệp sẽ không thêm gì.");
+  consent.checked=false;
   for(const source of [root.PICKLEUP_DATA,root.PICKLEUP_ACTIVITY,root.PICKLEUP_PLANS]){try{await source?.controller?.()?.refresh?.()}catch(_){}}
  });
 });

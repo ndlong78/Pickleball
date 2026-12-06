@@ -62,13 +62,13 @@ async function build({auth,owner,now=new Date(),version=root.PICKLEUP_BUILD||nul
  return {
   app:"PickleUp",kind:"account-export",schemaVersion:1,exportedAt:new Date(now).toISOString(),appVersion:version,
   account:{id:owner},serverRevision:highWater,
-  note:"Bản sao dữ liệu tài khoản tại thời điểm tải, Nhập lại được qua Dữ liệu → Tài khoản → Nhập lại tệp dữ liệu tài khoản: chỉ thêm bản ghi đang thiếu, số đo video chưa nhập lại. Bản ghi đã xóa không có trong tệp (chỉ đếm). Video không bao giờ được lưu nên không có trong tệp.",
+  note:"Bản sao dữ liệu tài khoản tại thời điểm tải, Nhập lại được qua Dữ liệu → Tài khoản → Nhập lại tệp dữ liệu tài khoản: chỉ thêm bản ghi đang thiếu; số đo video chỉ thêm lại khi bạn chọn riêng. Bản ghi đã xóa không có trong tệp (chỉ đếm). Video không bao giờ được lưu nên không có trong tệp.",
   counts,deletedNotIncluded:deleted,
   data,
   videoAnalyses:video.available?video.rows:null
  };
 }
 function fileName(now=new Date()){const d=new Date(now);return "pickleup-tai-khoan-"+d.getFullYear()+String(d.getMonth()+1).padStart(2,"0")+String(d.getDate()).padStart(2,"0")+".json"}
-const api=Object.freeze({build,fileName,ExportError});
+const api=Object.freeze({build,fileName,videoAll,ExportError});
 if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.PickleUpAccountExport=api;
 })(typeof window==="undefined"?globalThis:window);
