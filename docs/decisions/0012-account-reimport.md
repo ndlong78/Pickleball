@@ -28,3 +28,10 @@
 - Dùng được khi tài khoản mất một phần dữ liệu (ví dụ sau khôi phục từ bản sao lưu cũ hơn). Không dùng để chuyển dữ liệu sang tài khoản khác, cũng không để "quay lại" bản ghi đã sửa hay đã xóa.
 - Bản ghi khôi phục có id mới; `client_event_id` mới tất định theo tệp.
 - Giao diện ở Dữ liệu → Tài khoản, cùng cổng với bộ nhập dữ liệu cũ (địa chỉ chính, chế độ mặc định, đã đăng nhập).
+
+## Bổ sung V5.45.0 — số đo video
+- Số đo video (`videoAnalyses` trong tệp) được nhập lại qua chính `record_video_analysis` ([ADR-0007](0007-video-analysis-store.md), [DATA-11]), giữ nguyên `client_event_id` của tệp. RPC idempotent theo `client_event_id`: số đo đã có thì phát lại hoặc bị từ chối `operation_id_reused`, không bao giờ trùng. **Không đổi backend.**
+- Kho video xóa hẳn (không có tombstone), nên ứng dụng không phân biệt được "chưa từng có" với "đã xóa sau khi tải tệp". Vì vậy số đo video **không** đi theo xác nhận chung: có ô chọn riêng, mặc định tắt, ghi rõ số đo đã xóa cũng sẽ được thêm lại. Đây là ngoại lệ có chủ ý của quy tắc "không khôi phục bản ghi đã xóa" ở trên, chỉ khi người dùng chọn.
+- Xem trước đọc `list_video_analyses` (mọi trang, tối đa 2000), so `client_event_id`; dòng sai hợp đồng của kho bị loại trước khi gửi. Gửi từng dòng theo thứ tự thời gian; dừng khi hết hạn đăng nhập, mất mạng, kho đủ 2000 hoặc đổi tài khoản; chạy lại an toàn.
+- Logic: `modules/data/video-reimport-core.js`; giao diện: ô `[data-reimport-video]` trong mục nhập lại.
+

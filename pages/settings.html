@@ -153,11 +153,12 @@
 </div>
 <div id="accountImport" class="account-export" hidden>
 <h4>Nhập lại tệp dữ liệu tài khoản</h4>
-<p class="sub">Chọn tệp đã tải ở mục trên. Ứng dụng so tệp với tài khoản và chỉ thêm những bản ghi tài khoản đang thiếu. Không ghi đè bản ghi đang có, không khôi phục bản ghi bạn đã xóa, nhập lại cùng tệp không tạo bản trùng. Cần mạng.</p>
+<p class="sub">Chọn tệp đã tải ở mục trên. Ứng dụng so tệp với tài khoản và chỉ thêm những bản ghi tài khoản đang thiếu. Không ghi đè bản ghi đang có, không khôi phục bản ghi bạn đã xóa, nhập lại cùng tệp không tạo bản trùng. Số đo video có ô chọn riêng. Cần mạng.</p>
 <label style="display:block;max-width:100%">Tệp dữ liệu tài khoản (JSON) <input type="file" accept="application/json,.json" data-reimport-file style="display:block;max-width:100%"></label>
 <button type="button" data-reimport-preview disabled>Xem trước</button>
 <div data-reimport-summary class="sub" style="overflow-wrap:anywhere"></div>
 <p data-reimport-quarantine-row hidden><label><input type="checkbox" data-reimport-quarantine> Bỏ qua các bản ghi lỗi (vẫn còn trong tệp), chỉ nhập bản ghi hợp lệ.</label></p>
+<p data-reimport-video-row hidden><label><input type="checkbox" data-reimport-video> Thêm cả <span data-reimport-video-count></span> số đo video tài khoản chưa có. Số đo video bị xóa hẳn khi bạn xóa, nên ứng dụng không phân biệt được: số đo bạn đã xóa sau khi tải tệp cũng sẽ được thêm lại.</label></p>
 <p><label><input type="checkbox" data-reimport-consent> Tôi đã xem trước và muốn thêm các bản ghi trên vào tài khoản đang đăng nhập.</label></p>
 <button type="button" data-reimport-start disabled>Nhập vào tài khoản</button>
 <p class="sub" data-reimport-status aria-live="polite"></p>

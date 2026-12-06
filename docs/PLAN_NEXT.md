@@ -49,7 +49,7 @@ Ký hiệu:
 - Chỉ thêm bản ghi tài khoản thiếu; bản khác giữ bản tài khoản; bản đã xóa không quay lại; nhập lại không trùng.
 - Dùng bộ nhập nguyên tử sẵn có (receipt, CAS, rollback cả batch), không đổi backend.
 - Kiểm thử: unit với controller thật, Playwright 4 viewport, CI backend với Supabase local và OTP thật.
-- Dòng `note` trong tệp tải đã sửa ở V5.43.2. **Còn lại:** số đo video chưa nhập lại (cần RPC nhập theo lô cho kho video); kiểm trên điện thoại.
+- Dòng `note` trong tệp tải đã sửa ở V5.43.2. Số đo video nhập lại ở V5.45.0 (không đổi backend, ô chọn riêng). **Còn lại:** kiểm trên điện thoại.
 
 ## Bước 4 — Video, chỉ khi có clip
 | # | Việc | Điều kiện |
