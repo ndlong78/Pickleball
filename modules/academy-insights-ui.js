@@ -34,7 +34,7 @@ function chooseLesson(preserve,values=load()){
   const option=element("option","","Chưa có giáo án được ghi điểm");option.value="";fragment.append(option);
  }else{
   result.lessons.forEach(group=>{
-   const option=element("option","","Tuần "+group.lesson.week+" · "+group.lesson.title+" ("+group.count+" lượt)");
+   const option=element("option","","Bài "+group.lesson.week+" · "+group.lesson.title+" ("+group.count+" lượt)");
    option.value=group.id;fragment.append(option);
   });
  }
@@ -50,18 +50,18 @@ function draw(values=load()){
  byId("aiStatus").textContent=result.status;
  byId("aiAdvice").textContent=result.advice;
  byId("aiChartSummary").textContent=result.account?'Kho tài khoản: '+result.lessonCount+' lượt của bài đã chọn; '+result.comparableCount+' lượt trong nhóm so sánh hiện tại. Biểu đồ chỉ dùng cùng nội dung và điều kiện, hoặc một mốc đơn khi chưa rõ điều kiện.'+(result.currentContent?'':' Nội dung nhóm lịch sử này chưa xác nhận khớp giáo án hiện tại.'):result.lesson
-  ?"Đang xem "+result.lessonCount+" lượt của riêng tuần "+result.lesson.week+" · "+result.lesson.title+
+  ?"Đang xem "+result.lessonCount+" lượt của riêng bài "+result.lesson.week+" · "+result.lesson.title+
    ". Biểu đồ tối đa 12 lượt; biến động dựa trên tối đa 6 lượt gần nhất cùng giáo án."
   :"Chưa có điểm ở kỹ năng và cấp độ đã chọn.";
  const link=byId("aiOpenLesson");link.dataset.lessonId=result.lesson?.id||"";
- link.textContent=result.lesson?"Luyện tiếp: Tuần "+result.lesson.week+" · "+result.lesson.title:"Mở Học viện để bắt đầu";
+ link.textContent=result.lesson?"Luyện tiếp: Bài "+result.lesson.week+" · "+result.lesson.title:"Mở Học viện để bắt đầu";
  const chart=byId("aiChart");
  if(!result.chart.length){chart.replaceChildren(element("p","sub","Chưa có điểm. Lưu kết quả trong Học viện để xem biểu đồ."));return}
  const list=element("ol","ai-plot");
  result.chart.forEach((p,index)=>{
   const item=element("li","ai-column"),bar=element("div","ai-column-bar");
   bar.style.height=Math.max(2,p.score*5)+"%";
-  const legend="Lượt "+(index+1)+": Tuần "+p.week+", "+p.score+"/20"+(p.legacy?" (điểm cũ)":"");
+  const legend="Lượt "+(index+1)+": Bài "+p.week+", "+p.score+"/20"+(p.legacy?" (điểm cũ)":"");
   bar.title=legend;item.setAttribute("aria-label",legend);
   item.append(element("strong","ai-column-value",p.score+"/20"),bar,element("span","ai-column-label","#"+(index+1)));
   list.appendChild(item);

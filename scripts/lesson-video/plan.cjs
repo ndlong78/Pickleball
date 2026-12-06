@@ -22,7 +22,7 @@ function plan(lesson,{fps=FPS,geometry}={}){
  segments.push({kind:"outro",seconds:OUTRO});
  const seconds=segments.reduce((n,s)=>n+(s.kind==="step"?s.animateFrames/fps+s.holdSeconds:s.seconds),0);
  return {id:lesson.id,fps,timeline,segments,seconds:Math.round(seconds*10)/10,
-  intro:{kicker:"PickleUp · Học viện · "+clean(lesson.level)+(lesson.skillName?" · "+clean(lesson.skillName):""),title:"Tuần "+lesson.week+" · "+clean(lesson.title),goal:clean(lesson.goal),setup:clean(lesson.setup)},
+  intro:{kicker:"PickleUp · Học viện · "+clean(lesson.level)+(lesson.skillName?" · "+clean(lesson.skillName):""),title:"Bài "+lesson.week+" · "+clean(lesson.title),goal:clean(lesson.goal),setup:clean(lesson.setup)},
   outro:{lines:[NOTE,...(unreviewed(lesson)?["Bài 4.0–5.0: rà soát nội bộ, chưa có HLV người duyệt."]:[]),"Mở bài "+lesson.id+" trong app PickleUp → Học viện để tập với đồng hồ từng bước."]}};
 }
 const fileName=lesson=>lesson.id+".mp4";
@@ -38,7 +38,7 @@ function shotList(lesson){
  ];
  const cell=v=>String(v).replace(/\|/g,"\\|");
  return ["# "+lesson.id+" — "+clean(lesson.title),"",
-  "Cấp độ "+clean(lesson.level)+" · "+clean(lesson.skillName||lesson.skill)+" · tuần "+lesson.week+". Mục tiêu: "+clean(lesson.goal),"",
+  "Cấp độ "+clean(lesson.level)+" · "+clean(lesson.skillName||lesson.skill)+" · bài "+lesson.week+". Mục tiêu: "+clean(lesson.goal),"",
   "| Cảnh | Góc máy | Nội dung | Lời/phụ đề |","|---|---|---|---|",...rows.map(r=>"| "+r.map(cell).join(" | ")+" |"),"",
   "**Đạo cụ:** "+clean(lesson.setup),"",
   "**Quay:** ngang, 1080p, 60 fps (dùng lại được cho hiệu chỉnh phân tích video), ánh sáng đều, cả người và bóng trong khung. Chỉ quay người đã đồng ý.","",

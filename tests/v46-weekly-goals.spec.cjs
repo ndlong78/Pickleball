@@ -22,7 +22,7 @@ for(const width of [390,820,1440]){
    await page.locator("#wgRefresh").click();
    await expect(page.locator("#wgRecorded")).toHaveText(/^[12]$/);
    await expect(page.locator("#wgRecommendation")).toContainText("giảm ít nhất 3");
-   await expect(page.locator("#wgOpen")).toContainText("tuần 1");
+   await expect(page.locator("#wgOpen")).toContainText("bài 1");
    await page.reload();
    await expect(page.locator("#wgChart .wg-bar-item")).toHaveCount(8);
    await expect(page.locator("#wgDays")).toHaveValue("2");

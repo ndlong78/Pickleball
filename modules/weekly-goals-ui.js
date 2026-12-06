@@ -46,7 +46,7 @@ function redraw(){
  const link=byId("wgOpen");
  link.hidden=!recommendation.lesson;link.dataset.lessonId=recommendation.lesson?.id||"";
  link.textContent=recommendation.lesson
-  ?"Mở tuần "+recommendation.lesson.week+" · "+recommendation.lesson.title:"Chưa có bài để mở";
+  ?"Mở bài "+recommendation.lesson.week+" · "+recommendation.lesson.title:"Chưa có bài để mở";
  byId("wgRecommendation").textContent=recommendation.reason;
 }
 byId("wgSave").addEventListener("click",async()=>{
