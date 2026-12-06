@@ -11,6 +11,13 @@ test('Auth permits only the exact staging origin/project and documented app path
  }
  for(const href of ['https://ndlong78.github.io/Pickleball/','https://ndlong78.github.io/other/','https://pickleup.no.id.vn/','https://preview-pickleup-staging.home-309.workers.dev/','http://pickleup-staging.home-309.workers.dev/','https://pickleup-staging.home-309.workers.dev:8443/',stage+'/other/','not a URL'])assert.equal(allowed({href},project),false);
 });
+test('the content-admin CMS page shares the staging Auth session; other subpaths stay off',()=>{
+ for(const pathname of ['/cms/','/cms/index.html'])assert.equal(allowed({href:stage+pathname},project),true);
+ for(const href of [stage+'/cms',stage+'/cms/other.html',stage+'/cms/x/','https://ndlong78.github.io/Pickleball/cms/','http://pickleup-staging.home-309.workers.dev/cms/'])assert.equal(allowed({href},project),false);
+ const window={location:{href:stage+'/cms/'}},context=vm.createContext({window,URL});
+ vm.runInContext(originSource,context);vm.runInContext(configSource,context);
+ assert.equal(window.PICKLEUP_AUTH_CONFIG.enabled,true);
+});
 test('Auth fail closes on malformed or swapped projects and absent location',()=>{
  for(const api of [undefined,'invalid',project+'/auth/v1',project+'?x=1',project+'#secret','https://other.supabase.co','http://127.0.0.1:54321'])assert.equal(allowed({href:stage+'/'},api),false);
  assert.equal(allowed(undefined,project),false);

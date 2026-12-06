@@ -1,6 +1,6 @@
 # PICKLEUP — PRODUCT ROADMAP
 
-**Hiện hành (06/12/2026):** V5.45.0 trên `main` (nhập lại số đo video; hình động sơ đồ sân ở Học viện và Trên sân, 120 video MP4 + kịch bản quay; trước đó B5, B1–B3); V5.46.0 (CMS chỉ mở cho quản trị viên) đang PR. Lịch sử từng bản: [CHANGELOG.md](CHANGELOG.md).
+**Hiện hành (06/12/2026):** V5.46.0 trên `main` (CMS chỉ mở cho quản trị viên; nhập lại số đo video; hình động sơ đồ sân ở Học viện và Trên sân, 120 video MP4 + kịch bản quay); V5.46.1 (sửa đăng nhập trên trang `/cms/`) đang PR. Lịch sử từng bản: [CHANGELOG.md](CHANGELOG.md).
 
 ## Lộ trình tiếp theo
 Sắp theo thứ tự ưu tiên, không gắn thời gian: [docs/PLAN_NEXT.md](docs/PLAN_NEXT.md).
