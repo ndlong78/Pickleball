@@ -40,7 +40,7 @@ test("exports the latest revision of each record, leaves tombstones out but coun
  assert.deepEqual(out.videoAnalyses.map(v=>v.id),["v0","v1","v2","v3","v4"]);
  assert.equal(s.calls.filter(c=>c[0]==="pull_changes").length,3,"6 changes in pages of 2");
  assert.equal(s.calls.filter(c=>c[0]==="list_video_analyses").length,3,"5 videos in pages of 2");
- assert.match(out.note,/Chưa phải tệp nhập lại được/);
+ assert.match(out.note,/Nhập lại được qua Dữ liệu → Tài khoản/);assert.doesNotMatch(out.note,/Chưa phải tệp nhập lại được/);
  assert.equal(ex.fileName(new Date(2026,11,5)),"pickleup-tai-khoan-20261205.json");
 });
 

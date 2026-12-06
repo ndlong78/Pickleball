@@ -1,6 +1,6 @@
 # PICKLEUP — PRODUCT ROADMAP
 
-**Hiện hành (06/12/2026):** V5.43.0 trên `main` (B7 H1 hình động sơ đồ sân trong Học viện; trước đó B5 nhập lại tệp dữ liệu tài khoản, B1–B3, múi giờ mặc định Asia/Ho_Chi_Minh); V5.43.1 (xuất 120 video MP4 sơ đồ sân + kịch bản quay) đang PR. Lịch sử từng bản: [CHANGELOG.md](CHANGELOG.md).
+**Hiện hành (06/12/2026):** V5.43.1 trên `main` (xuất 120 video MP4 sơ đồ sân + kịch bản quay, nhãn "Bài N"; trước đó B7 H1 hình động, B5 nhập lại tệp dữ liệu tài khoản, B1–B3); V5.43.2 (sửa câu ghi chú trong tệp tải dữ liệu tài khoản) đang PR. Lịch sử từng bản: [CHANGELOG.md](CHANGELOG.md).
 
 ## Lộ trình tiếp theo
 Sắp theo thứ tự ưu tiên, không gắn thời gian: [docs/PLAN_NEXT.md](docs/PLAN_NEXT.md).
