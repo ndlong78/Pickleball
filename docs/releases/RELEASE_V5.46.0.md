@@ -7,7 +7,7 @@ Owner yêu cầu ngày 06/12/2026: "phân quyền lại các trang cms chỉ adm
 - Người khác thấy "Chỉ quản trị viên" kèm lý do: chưa đăng nhập (có liên kết tới Dữ liệu → Tài khoản), không phải admin, máy chủ chưa cài quyền, mất mạng. Đăng xuất/đổi tài khoản ở tab khác thì khóa lại.
 - GitHub Pages (không có tài khoản) khóa CMS; bản chạy trên máy (`localhost`) mở kèm ghi chú.
 - Danh sách admin chỉ owner sửa được trong Supabase SQL Editor; không có nút hay RPC cấp quyền. Xóa tài khoản thì mất quyền theo.
-- `CODEOWNERS` thêm `curriculum.js`, `advanced-curriculum.js`, `modules/content-core.js`, `cms/`: nội dung vẫn chỉ đổi khi owner merge PR.
+- Không sửa `CODEOWNERS` trong PR này (gate-guard coi đó là thay đổi cổng). Owner có thể tự thêm `curriculum.js`, `advanced-curriculum.js`, `modules/content-core.js`, `cms/` vào `CODEOWNERS` ở PR riêng có label `gates-change`.
 - App người tập không đổi.
 
 ## Owner cần làm (một lần)

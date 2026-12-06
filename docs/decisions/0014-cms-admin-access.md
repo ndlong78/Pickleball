@@ -14,7 +14,7 @@
 2. **Một câu hỏi duy nhất:** RPC `public.cms_access(p_protocol_version)` (security definer, chủ `pickleup_api`, `search_path` rỗng) trả `{status:"ok", admin:true|false}` cho chính người gọi; ẩn danh không gọi được; policy chỉ cho chủ RPC thấy dòng của người gọi, nên không lộ danh sách admin.
 3. **Trang CMS khóa mặc định** (`cms/cms-gate.js`): trên host có Auth, phải đăng nhập (ở Dữ liệu → Tài khoản, cùng phiên) và máy chủ trả `admin:true` mới hiện trình sửa và mới tải `curriculum.js`. Mọi trường hợp khác (chưa đăng nhập, không phải admin, máy chủ chưa cài SQL, mất mạng, câu trả lời lạ) giữ khóa và nói rõ lý do. Đăng xuất/đổi tài khoản ở tab khác thì khóa lại.
 4. Host không có Auth: `localhost`/`127.0.0.1` mở kèm ghi chú (phát triển và test); host khác (GitHub Pages) khóa.
-5. **Ranh giới thật của việc sửa nội dung vẫn là GitHub:** chỉ PR được owner merge mới đổi app. Thêm `CODEOWNERS` cho `curriculum.js`, `advanced-curriculum.js`, `modules/content-core.js`, `cms/`.
+5. **Ranh giới thật của việc sửa nội dung vẫn là GitHub:** chỉ PR được owner merge mới đổi app. Thêm các file nội dung (`curriculum.js`, `advanced-curriculum.js`, `modules/content-core.js`, `cms/`) vào `CODEOWNERS` là việc owner tự làm ở PR riêng có label `gates-change` (gate-guard chặn agent sửa `CODEOWNERS`, [CI-06]).
 
 ## Hệ quả
 - Trước khi owner chạy `supabase/manual/staging_upgrade_20261206000100.sql` và tự cấp quyền, CMS trên địa chỉ chính khóa với mọi người, kể cả owner. App người tập không bị ảnh hưởng.

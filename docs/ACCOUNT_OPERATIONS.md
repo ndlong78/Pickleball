@@ -141,7 +141,7 @@ Gói Free có giới hạn cứng; vượt giới hạn thì project có thể b
 ## 6. Quyền quản trị CMS (V5.46.0, ADR-0014)
 Từ V5.46.0, `/cms/` chỉ mở cho tài khoản quản trị viên nội dung ([ADR-0014](decisions/0014-cms-admin-access.md)). Cần đã cài mục 4.
 1. Dashboard → đúng project `rfeoeagklmaqmkcdhprb` → **SQL Editor** → New query.
-2. Dán toàn bộ [`supabase/manual/staging_upgrade_20261206000100.sql`](../supabase/manual/staging_upgrade_20261206000100.sql) → **Run**. Kết quả phải là `INSTALLED | 20261206000100`. Báo `Unexpected migration history` thì dừng, gửi nguyên văn (thường là chưa cài mục 4).
+2. Dán toàn bộ [`supabase/manual/staging_upgrade_20261206000100.sql`](../supabase/manual/staging_upgrade_20261206000100.sql) → **Run**. Kết quả phải là `INSTALLED | 20261206000100`. Báo `Unexpected migration history` thì dừng, gửi nguyên văn — nếu danh sách kết thúc ở `20261121000100` (10 mục) là chưa cài kho số đo video: chạy mục 4 (`staging_upgrade_20261128000100.sql`) trước, rồi chạy lại file này. Bản lỗi không thay đổi gì vì dừng trong transaction.
 3. Đăng nhập app một lần bằng email sẽ làm admin (để tài khoản tồn tại). Rồi chạy, thay email (không dán email vào PR/chat):
    ```sql
    insert into pickleup_private.content_admins(user_id, note)

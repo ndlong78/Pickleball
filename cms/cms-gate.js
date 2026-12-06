@@ -3,7 +3,7 @@
  * the read-only RPC cms_access (RLS, narrow owner). Anyone else sees "Chỉ quản trị viên" and the editor is never loaded.
  * A copy running on this computer without accounts (localhost/127.0.0.1) opens with a notice, for development and tests.
  * Any other host without accounts (e.g. GitHub Pages) stays locked. The editor never writes content to the server:
- * publishing is still a GitHub pull request that the owner merges, which is the real boundary (CODEOWNERS). */
+ * publishing is still a GitHub pull request that the owner merges,, which is the real boundary. */
 (function(root){
 "use strict";
 const doc=root.document,gate=doc.getElementById("cmsGate"),main=doc.querySelector("main");
