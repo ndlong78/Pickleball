@@ -35,6 +35,9 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .badge{display:inline-block;font-size:11px;font-weight:700;padding:1px 7px;border-radius:999px;margin-left:4px;background:#edf6e6;color:#2e543d}
 .badge.changed{background:#fff3d6;color:var(--warn)}
 .badge.error{background:#fde4e4;color:var(--bad)}
+.gate{max-width:640px;margin:16px auto}
+.gate[hidden]{display:none}
+main[hidden]{display:none}
 .lock{font-size:12px;color:var(--muted);margin:2px 0 0}
 .warn{font-size:13px;font-weight:600;color:var(--warn);background:#fff3d6;border:1px solid #e6c98a;border-radius:10px;padding:8px 10px;margin:8px 0}
 .drill,.video{border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0}
@@ -51,7 +54,8 @@ ol.steps{padding-left:20px;margin:8px 0}
  <h1>PickleUp CMS · Nội dung Học viện</h1>
  <p>Sửa bài trên trình duyệt này, rồi xuất <code>curriculum.js</code> và cập nhật lên GitHub. Không có gì được gửi đi cho tới khi bạn tự tải lên.</p>
 </header>
-<main>
+<section id="cmsGate" class="card gate" aria-live="polite"><h2>Chỉ quản trị viên</h2><p data-gate-text>Đang kiểm tra quyền truy cập…</p><p data-gate-link hidden><a href="../?page=settings">Đăng nhập ở Dữ liệu → Tài khoản</a>, rồi tải lại trang này.</p></section>
+<main hidden>
  <section class="card" aria-labelledby="listHeading">
   <h2 id="listHeading">Danh sách bài</h2>
   <label for="filterLevel">Cấp độ</label>
@@ -137,6 +141,11 @@ ol.steps{padding-left:20px;margin:8px 0}
   </section>
  </div>
 </main>
+<script src="../modules/auth-origin.js?cms=1"></script>
+<script src="../modules/auth-config.js?cms=1"></script>
+<script src="../modules/data/cache-maintenance-host.js?cms=1"></script>
+<script src="../modules/auth-adapter.js?cms=1"></script>
+<script src="cms-gate.js?cms=1"></script>
 <script src="../modules/content-core.js?cms=1"></script>
 <script src="cms.js?cms=1"></script>
 </body>

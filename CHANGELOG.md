@@ -6,7 +6,9 @@ Bản mới nhất đứng đầu. Mỗi bản phát hành thêm một mục ở
 
 ## Các bản phát hành (V5.15 trở đi)
 
-**V5.45.0 — 06/12/2026 (đang PR):** Nhập lại số đo video từ tệp dữ liệu tài khoản (Dữ liệu → Tài khoản): ô chọn riêng vì kho video xóa hẳn nên số đo đã xóa cũng có thể quay lại; gửi qua `record_video_analysis` giữ `client_event_id`, nhập lại không trùng; không đổi backend. [Release notes](docs/releases/RELEASE_V5.45.0.md).
+**V5.46.0 — 06/12/2026 (đang PR):** CMS chỉ mở cho quản trị viên nội dung (đăng nhập + vai trò admin kiểm ở máy chủ, [ADR-0014](docs/decisions/0014-cms-admin-access.md)): bảng `content_admins` + RPC chỉ đọc `cms_access`; owner cấp quyền bằng SQL Editor; nội dung vẫn chỉ đổi qua PR owner merge. **Owner cần chạy `supabase/manual/staging_upgrade_20261206000100.sql` và tự cấp quyền**, trước đó CMS khóa với mọi người. [Release notes](docs/releases/RELEASE_V5.46.0.md).
+
+**V5.45.0 — 06/12/2026 (đã phát hành, #107):** Nhập lại số đo video từ tệp dữ liệu tài khoản (Dữ liệu → Tài khoản): ô chọn riêng vì kho video xóa hẳn nên số đo đã xóa cũng có thể quay lại; gửi qua `record_video_analysis` giữ `client_event_id`, nhập lại không trùng; không đổi backend. [Release notes](docs/releases/RELEASE_V5.45.0.md).
 
 **V5.44.0 — 06/12/2026 (đã phát hành, #106):** Trên sân: nút "Xem hình động" trong đồng hồ cho bài tập của giáo án cá nhân (cơ bản và 3.0–5.0): vị trí lấy từ sơ đồ tĩnh của bài tập, phụ đề từ chính bài tập ([PROD-04]), Bắt đầu/Tạm dừng không làm mất hình động, không lưu gì. [Release notes](docs/releases/RELEASE_V5.44.0.md).
 

@@ -172,5 +172,6 @@ $('download').addEventListener('click',()=>{
 });
 $('copy').addEventListener('click',async()=>{if($('copy').disabled)return;try{await navigator.clipboard.writeText(exportText());setStatus('Đã sao chép toàn bộ nội dung curriculum.js.')}catch(_){setStatus('Không sao chép được; hãy dùng nút tải tệp.')}});
 if(!core){setStatus('Thiếu modules/content-core.js.');return}
-fetchSource();
+// ADR-0014: nothing is loaded until the admin check (cms-gate.js) opens the editor.
+Promise.resolve(window.PICKLEUP_CMS_GATE).then(open=>{if(open===true)fetchSource()});
 })();

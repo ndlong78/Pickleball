@@ -81,3 +81,8 @@ UI purge yêu cầu Auth đúng owner, cứu hộ hiện tại/ack và final con
 ## PR5b2d1 / V5.19.0 — đối chiếu trước khôi phục
 
 Checksum và cache giống nhau không chứng minh domain hợp lệ hoặc ACK từ server. So sánh chỉ counts/fixed labels, không render raw notes/state/keys; Map identities không là object properties. Khóa không nhận diện tính riêng, giữ file gốc. Credential/foreign owner/duplicate/size reject cả lượt. File đúng checksum có thể bị chỉnh cố ý; không cấp restore/replay/purge authority, consent/cursor/lease không activate. A→B/expiry/logout bỏ report và private file reference. [Phạm vi, evidence và giới hạn](RESTORE_PREVIEW_PR5B2D1.md).
+
+## V5.46.0 — truy cập CMS (ADR-0014)
+- **Rủi ro:** người lạ dùng `/cms/` → nay cần tài khoản có dòng trong `content_admins` (kiểm ở máy chủ). **Còn lại:** mã trang và nội dung tĩnh vẫn công khai; cổng trình duyệt không phải ranh giới bí mật. Ranh giới sửa nội dung là quyền merge GitHub; muốn chặn tải trang ở rìa mạng dùng Cloudflare Access.
+- **Leo quyền:** không RPC nào ghi `content_admins`; `pickleup_api` chỉ có SELECT và policy giới hạn dòng của người gọi (pgTAP 011, `scripts/test_cms.py`).
+

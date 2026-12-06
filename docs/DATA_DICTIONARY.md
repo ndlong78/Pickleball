@@ -125,3 +125,8 @@ DB `pickleup-v6` VERSION3 giữ nguyên tám stores, nâng1/2→3 kiểm layout 
 ## PR5b2d1 / V5.19.0 — đối chiếu trước khôi phục
 
 Không đổi schema IDB3/tám stores, rescue envelope1 và snapshot1/2/3. validateSnapshot chỉ kiểm container/owner/JSON/bounds và clone; không domain schema/ACK/provenance/server truth. Report comparison.version1 chứa store/totals counters, fixed risk code/count, hai repository versions và canRestore=false/cloudVerified=false; không owner/row IDs/notes. Không persist report/file hoặc thay receipt/cursor/consent/lease. [Phạm vi, evidence và giới hạn](RESTORE_PREVIEW_PR5B2D1.md).
+
+## V5.46.0 — quyền quản trị CMS (ADR-0014)
+- `pickleup_private.content_admins`: `user_id` (PK, FK `auth.users` on delete cascade), `added_at`, `note` (≤ 200 ký tự). RLS ép; client không có quyền bảng; chỉ owner thêm/bớt trong SQL Editor. Không thuộc `sync_changes`, không có trong tệp tải dữ liệu tài khoản.
+- RPC `public.cms_access(p_protocol_version)` → `{status:'ok',admin:boolean}` | `auth_required` | `upgrade_required`; chỉ trả lời về chính người gọi.
+
