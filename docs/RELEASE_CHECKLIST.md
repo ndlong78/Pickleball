@@ -42,7 +42,7 @@ npx playwright install --with-deps chromium webkit
 npm run test:responsive
 ```
 
-CI chính thức: [`.github/workflows/responsive.yml`](../.github/workflows/responsive.yml) dùng `actions/setup-node` Node 24, Node built-in test runner và Playwright Chromium/WebKit. Khi môi trường đã có browsers/deps, chỉ cài phần còn thiếu. Không dùng số test cố định từ bản cũ làm chuẩn: **lấy số liệu thực từ run log và đúng commit SHA**.
+CI chính thức: [`.github/workflows/responsive.yml`](../.github/workflows/responsive.yml) dùng `actions/setup-node` Node 24, Node built-in test runner và Playwright Chromium/WebKit. Khi môi trường đã có browsers/deps, chỉ cài phần còn thiếu. Không dùng số test cố định từ bản cũ làm chuẩn: **lấy số liệu thực từ run log và đúng commit SHA**. Từ B6 (07/12/2026), bộ Playwright chạy 2 shard song song (`responsive-shard (1/2)`, `(2/2)`); check bắt buộc `responsive` chỉ xanh khi cả hai shard xanh. Số test của một commit là **tổng hai shard**; unit test và các bước kiểm WebKit lặp lại chia cho hai shard để thời gian gần bằng nhau.
 
 ## 3. Regression matrix — yêu cầu theo thay đổi
 
