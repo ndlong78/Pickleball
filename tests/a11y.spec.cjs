@@ -20,3 +20,24 @@ for(const width of [390,820,1180,1440]){
   expect(found,found.join("\n")).toEqual([]);
  });
 }
+// V5.47.1: the admin CMS (editor with a lesson open, video rows and the bulk-video preview) and its locked gate.
+for(const width of [390,1440]){
+ test("no WCAG 2.1 A/AA violations in the CMS editor and its admin gate at "+width,async({page})=>{
+  await page.setViewportSize({width,height:900});
+  const scan=async()=>{await page.addScriptTag({content:AXE});return page.evaluate(async()=>(await axe.run(document,{runOnly:{type:"tag",values:["wcag2a","wcag2aa","wcag21a","wcag21aa"]},resultTypes:["violations"]})).violations
+   .map(v=>v.impact+" "+v.id+" ("+v.nodes.length+"): "+v.nodes.slice(0,2).map(n=>n.target.join(" ")).join(" | ")))};
+  await page.goto("/Pickleball/cms/");
+  await expect(page.locator("#status")).toContainText("Đã tải");
+  await page.locator("#lessonList button[data-id=\"PU-001\"]").click();
+  await page.locator("#addVideo").click();
+  await page.locator("#bulkVideoBox summary").click();
+  await page.locator("#bulkVideoText").fill("PU-002 https://youtu.be/AAAAAAAAAA1\nPU-999 BBBBBBBBBB2");
+  await page.locator("#bulkVideoPreview").click();
+  await expect(page.locator("#bulkVideoSummary")).toContainText("Sẽ gắn 1 video");
+  const found=(await scan()).map(v=>"editor: "+v);
+  // The gate as non-admins see it (a host without accounts other than this computer).
+  await page.evaluate(()=>{document.querySelector("main").hidden=true;const g=document.getElementById("cmsGate");g.hidden=false;g.querySelector("[data-gate-link]").hidden=false});
+  found.push(...(await scan()).map(v=>"gate: "+v));
+  expect(found,found.join("\n")).toEqual([]);
+ });
+}

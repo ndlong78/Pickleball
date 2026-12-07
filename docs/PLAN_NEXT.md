@@ -61,12 +61,24 @@ Ký hiệu:
 | # | Việc |
 |---|---|
 | A5 | HLV người duyệt 40 bài 4.0–5.0 và các ngưỡng 11/14/16. Agent sửa theo góp ý và bỏ nhãn "chưa HLV duyệt" ở phần đã duyệt. |
-| B7 | Hướng dẫn bằng hình: H1 hình động sơ đồ sân cho 120 bài (agent/Codex), H2 video quay thật theo kịch bản sinh tự động (owner/HLV quay). Đề bài: [LESSON_ANIMATION_BRIEF](LESSON_ANIMATION_BRIEF.md). **H1 xong: V5.43.0** ([ADR-0013](decisions/0013-lesson-animation.md), trang Học viện); **V5.43.1 xuất 120 MP4 + kịch bản quay** ([LESSON_VIDEOS](LESSON_VIDEOS.md)); **V5.44.0 hình động ở màn Trên sân**; còn: owner đăng YouTube/gắn CMS, H2 (cần người quay), owner xem trên điện thoại (checklist B10, B11). |
+| B7 | Hướng dẫn bằng hình: H1 hình động sơ đồ sân cho 120 bài (agent/Codex), H2 video quay thật theo kịch bản sinh tự động (owner/HLV quay). Đề bài: [LESSON_ANIMATION_BRIEF](LESSON_ANIMATION_BRIEF.md). **H1 xong: V5.43.0** ([ADR-0013](decisions/0013-lesson-animation.md), trang Học viện); **V5.43.1 xuất 120 MP4 + kịch bản quay** ([LESSON_VIDEOS](LESSON_VIDEOS.md)); **V5.44.0 hình động ở màn Trên sân**; **V5.47.0: CMS gắn video hàng loạt** (dán `PU-xxx <link>` mỗi dòng); còn: owner đăng YouTube rồi gắn bằng CMS, H2 (cần người quay), owner xem trên điện thoại (checklist B10, B11). |
 
 ## Bước 6 — Hạ tầng CI (owner cần sửa ruleset)
 | # | Việc |
 |---|---|
 | B6 | Chia job responsive thành 2 shard; gate-guard thành "Require workflows to pass" của ruleset (YAML lấy từ `main`, khép lại đánh đổi của [ADR-0009](decisions/0009-gate-guard-pull-request.md)). Đo thời gian trước và sau. **Phần shard: PR 07/12/2026** (cần owner gắn `gates-change` vì sửa workflow). Trước: 12 run gần nhất 18–24 phút, bước Playwright ~15,7 phút. Sau: run 47731987106 12 phút (shard 9/12 phút); sau khi cân lại bước WebKit lặp, run 47733379814 13 phút (shard 11/13 phút; phần Playwright shard 2 dao động 9,4–11,9 phút giữa hai lần do máy chạy). **Đã merge #111.** Phần ruleset vẫn chờ owner. |
+
+## Làm thêm theo yêu cầu owner (06–07/12/2026)
+- **CMS chỉ cho quản trị viên** (V5.46.0–V5.46.2, [ADR-0014](decisions/0014-cms-admin-access.md)): đăng nhập + bảng `content_admins` kiểm ở máy chủ; owner đã chạy SQL, cấp quyền và vào được. Hai lỗi sau merge (đường dẫn Auth, `PICKLEUP_BUILD` trên `/cms/`) ghi ở LL-017.
+- **Kiểm trợ năng `/cms/`** (axe WCAG 2.1 A/AA ở 390/1440 px, trình sửa và màn khóa): 0 lỗi.
+
+## Bước 7 — Việc agent làm được tiếp (đề xuất, chờ owner chọn)
+| # | Việc | Ghi chú |
+|---|---|---|
+| D1 | Nhật ký sửa nội dung CMS: ghi admin nào xuất `curriculum.js` lúc nào | Cần bảng + RPC mới; owner chạy 1 file SQL. Giá trị thấp khi chỉ có 1 admin |
+| D2 | Thêm `/cms/` vào checklist thiết bị thật | **Xong:** mục B12 của [DEVICE_QA_CHECKLIST](DEVICE_QA_CHECKLIST.md) |
+| D3 | Ổn định thời gian CI: đo thêm 5 run `main`, cân shard theo số đo | Sửa workflow cần label `gates-change` |
+| D4 | B4 dọn nhật ký đồng bộ | Vẫn chờ số đo A2 |
 
 ## Cần owner quyết trước (mỗi việc một ADR)
 - **C1** Nhắc tập bằng Web Push: thêm máy chủ gửi thông báo (thay đổi kiến trúc, vẫn 0 USD).
