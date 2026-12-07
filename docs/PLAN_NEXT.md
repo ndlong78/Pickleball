@@ -66,7 +66,7 @@ Ký hiệu:
 ## Bước 6 — Hạ tầng CI (owner cần sửa ruleset)
 | # | Việc |
 |---|---|
-| B6 | Chia job responsive thành 2 shard; gate-guard thành "Require workflows to pass" của ruleset (YAML lấy từ `main`, khép lại đánh đổi của [ADR-0009](decisions/0009-gate-guard-pull-request.md)). Đo thời gian trước và sau. |
+| B6 | Chia job responsive thành 2 shard; gate-guard thành "Require workflows to pass" của ruleset (YAML lấy từ `main`, khép lại đánh đổi của [ADR-0009](decisions/0009-gate-guard-pull-request.md)). Đo thời gian trước và sau. **Phần shard: PR 07/12/2026** (cần owner gắn `gates-change` vì sửa workflow). Trước: 12 run gần nhất 18–24 phút, bước Playwright ~15,7 phút. Phần ruleset vẫn chờ owner. |
 
 ## Cần owner quyết trước (mỗi việc một ADR)
 - **C1** Nhắc tập bằng Web Push: thêm máy chủ gửi thông báo (thay đổi kiến trúc, vẫn 0 USD).
