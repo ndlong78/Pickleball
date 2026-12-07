@@ -119,3 +119,30 @@ test('C3b: the current file must use the status-filtering adapter; only a base f
  assert.equal(core.parseCurriculum(legacy,{previous:true}).lessons.length,80);
  assert.equal(core.renderCurriculum(core.parseCurriculum(legacy,{previous:true})),current);
 });
+test('V5.47 bulk video: one video per line, links or IDs, existing videos skipped, errors kept out of the plan',()=>{
+ const d=doc(),one=d.lessons.find(l=>l.id==='PU-001'),known=(one.media||[])[0]?.id;
+ const plan=core.bulkMedia(d,[
+  'PU-002 https://youtu.be/AAAAAAAAAA1',
+  '"PU-003","https://www.youtube.com/watch?v=BBBBBBBBBB2",side',
+  'pu-004 CCCCCCCCCC3',
+  'PU-002 AAAAAAAAAA1',
+  'PU-999 DDDDDDDDDD4','tiêu đề không có mã','PU-005 transitions','PU-006 EEEEEEEEEE5 FFFFFFFFFF6',
+  ...(known?['PU-001 '+known]:[])].join('\n'),{angle:'top'});
+ assert.deepEqual(plan.add,{'PU-002':[{kind:'youtube',id:'AAAAAAAAAA1',angle:'top'}],'PU-003':[{kind:'youtube',id:'BBBBBBBBBB2',angle:'side'}],'PU-004':[{kind:'youtube',id:'CCCCCCCCCC3',angle:'top'}]});
+ assert.equal(plan.count,3);
+ assert.deepEqual(plan.rows.map(r=>r.status),['add','add','add','already','error','error','error','error',...(known?['already']:[])]);
+ assert.match(plan.rows[4].reason,/PU-999/);assert.match(plan.rows[6].reason,/YouTube/);assert.match(plan.rows[7].reason,/một video/);
+ assert.throws(()=>core.bulkMedia(d,'PU-001 AAAAAAAAAA1',{angle:'diagonal'}),/Góc/);
+ assert.match(core.bulkMedia(d,Array(501).fill('PU-001 AAAAAAAAAA1').join('\n')).error,/500/);
+});
+test('V5.47 bulk video never exceeds six videos per lesson and the applied lesson stays valid',()=>{
+ const d=doc(),target=d.lessons.find(l=>l.id==='PU-010'),start=(target.media||[]).length;
+ const ids=Array.from({length:8},(_,i)=>'Vid'+String(i).padStart(8,'0'));
+ const plan=core.bulkMedia(d,ids.map(id=>'PU-010 '+id).join('\n'));
+ assert.equal(plan.add['PU-010'].length,6-start);
+ assert.equal(plan.rows.filter(r=>r.status==='error').length,8-(6-start));
+ const edited=core.applyEdit(target,{...target,media:[...(target.media||[]),...plan.add['PU-010']]});
+ assert.equal(edited.revision,target.revision+1);assert.equal(edited.assessmentVersion,target.assessmentVersion);
+ const next={...d,lessons:d.lessons.map(l=>l.id==='PU-010'?edited:l)};
+ assert.deepEqual(core.validate(next,{previous:d}),[]);
+});

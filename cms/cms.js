@@ -147,6 +147,28 @@ $('editor').addEventListener('submit',e=>e.preventDefault());
 $('assessmentConfirm').addEventListener('change',()=>refresh(false));
 $('addVideo').addEventListener('click',()=>{const l=find(work,selected);if(!l)return;$('videos').append(videoRow({kind:'youtube',id:'',angle:'back'},(l.media||[]).length));onEdit();renderEditor()});
 $('videos').addEventListener('click',e=>{const b=e.target.closest('[data-remove-video]');if(!b)return;b.closest('[data-video]').remove();onEdit();renderEditor()});
+// V5.47 bulk video: preview first, then add every "add" row through applyEdit (revision +1 per lesson).
+let bulkPlan=null;
+function paintBulk(plan){
+ bulkPlan=plan;
+ const counts={add:0,already:0,error:0};for(const r of plan?.rows||[])counts[r.status]++;
+ $('bulkVideoSummary').textContent=!plan?'':plan.error?plan.error:'Sẽ gắn '+counts.add+' video'+(counts.already?', bỏ qua '+counts.already+' video đã có':'')+(counts.error?', '+counts.error+' dòng lỗi (không gắn)':'')+'.';
+ $('bulkVideoRows').replaceChildren(...(plan?.rows||[]).filter(r=>r.status!=='add').slice(0,50).map(r=>{const li=document.createElement('li');li.dataset.bulkRow=r.status;li.textContent='Dòng '+r.line+': '+(r.status==='already'?(r.lessonId+' đã có video '+r.videoId):r.reason);return li}));
+ $('bulkVideoApply').disabled=!plan||!plan.count;
+}
+$('bulkVideoPreview').addEventListener('click',()=>{if(!work)return;try{paintBulk(core.bulkMedia(work,$('bulkVideoText').value,{angle:$('bulkVideoAngle').value}))}catch(error){paintBulk({rows:[],add:{},count:0,error:error.message})}});
+for(const id of ['bulkVideoText','bulkVideoAngle'])$(id).addEventListener('input',()=>paintBulk(null));
+$('bulkVideoApply').addEventListener('click',()=>{
+ if(!bulkPlan?.count||!work)return;
+ let videos=0;const ids=Object.keys(bulkPlan.add);
+ for(const id of ids){
+  const i=work.lessons.findIndex(l=>l.id===id);if(i<0)continue;
+  const current=work.lessons[i],edited={...clone(current),media:[...(current.media||[]),...bulkPlan.add[id]]},original=find(base,id);
+  work.lessons[i]=original?core.applyEdit(original,edited):edited;videos+=bulkPlan.add[id].length;
+ }
+ $('bulkVideoText').value='';paintBulk(null);saveDraft();refresh();
+ setStatus('Đã gắn '+videos+' video vào '+ids.length+' bài. Kiểm tra lại rồi xuất curriculum.js.');
+});
 $('newLevel').addEventListener('change',paintNew);
 $('newLesson').addEventListener('click',()=>{
  const level=$('newLevel').value;

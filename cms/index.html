@@ -71,6 +71,17 @@ ol.steps{padding-left:20px;margin:8px 0}
    <button type="button" id="newLesson" style="margin-top:10px">Tạo bài nháp</button>
    <p class="note">Bài mới nhận mã kế tiếp, ở trạng thái <b>Nháp</b>: chưa hiện cho người tập cho tới khi chuyển sang "Đang dùng" và merge.</p>
   </details>
+  <details id="bulkVideoBox" style="margin-top:10px">
+   <summary style="cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center">🎬 Gắn video hàng loạt</summary>
+   <p class="note">Mỗi dòng một video: <code>PU-001 https://youtu.be/…</code>. Dán được cả dòng CSV; có thể ghi thêm góc quay <code>top</code>/<code>side</code>/<code>back</code>/<code>front</code> trên từng dòng. Video đã có trong bài được bỏ qua.</p>
+   <label for="bulkVideoText">Danh sách video</label>
+   <textarea id="bulkVideoText" rows="6" spellcheck="false" placeholder="PU-001 https://youtu.be/xxxxxxxxxxx&#10;PU-002 https://youtu.be/yyyyyyyyyyy"></textarea>
+   <label for="bulkVideoAngle">Góc quay mặc định</label>
+   <select id="bulkVideoAngle"><option value="top">Trên cao (video sơ đồ sân)</option><option value="back">Sau lưng</option><option value="side">Bên hông</option><option value="front">Phía trước</option></select>
+   <div class="row" style="margin-top:8px"><button type="button" id="bulkVideoPreview">Xem trước</button><button type="button" class="primary" id="bulkVideoApply" disabled>Gắn vào bài</button></div>
+   <p id="bulkVideoSummary" class="note" role="status" aria-live="polite"></p>
+   <ul id="bulkVideoRows" class="note"></ul>
+  </details>
   <ul id="lessonList" aria-label="Các bài Học viện"></ul>
  </section>
  <div>
@@ -141,7 +152,7 @@ ol.steps{padding-left:20px;margin:8px 0}
   </section>
  </div>
 </main>
-<script>window.PICKLEUP_BUILD="5.46.2"</script>
+<script>window.PICKLEUP_BUILD="5.47.0"</script>
 <script src="../modules/auth-origin.js?cms=1"></script>
 <script src="../modules/auth-config.js?cms=1"></script>
 <script src="../modules/data/cache-maintenance-host.js?cms=1"></script>
