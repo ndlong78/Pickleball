@@ -196,3 +196,33 @@ test('Academy coach video loads nothing from YouTube until play and embeds the p
  await page.locator('#academyWeek').selectOption('PU-002');
  await expect(page.locator('#academyDetail [data-lesson-video]')).toHaveCount(0);
 });
+
+test('CMS bulk video: preview lists what is added or skipped, then adds videos to several lessons in one step',async({page})=>{
+ await page.goto('/Pickleball/cms/');
+ await expect(page.locator('#status')).toContainText('Đã tải '+TOTAL+' bài');
+ await page.locator('#bulkVideoBox summary').click();
+ await page.locator('#bulkVideoText').fill(['PU-002 https://youtu.be/AAAAAAAAAA1','"PU-003","https://www.youtube.com/watch?v=BBBBBBBBBB2",side','PU-002 AAAAAAAAAA1','PU-999 CCCCCCCCCC3','PU-004 không phải link'].join('\n'));
+ await expect(page.locator('#bulkVideoApply')).toBeDisabled();
+ await page.locator('#bulkVideoPreview').click();
+ await expect(page.locator('#bulkVideoSummary')).toHaveText('Sẽ gắn 2 video, bỏ qua 1 video đã có, 2 dòng lỗi (không gắn).');
+ await expect(page.locator('[data-bulk-row="error"]')).toHaveCount(2);
+ await expect(page.locator('[data-bulk-row="error"]').first()).toContainText('PU-999');
+ // Editing the list invalidates the preview.
+ await page.locator('#bulkVideoAngle').selectOption('back');
+ await expect(page.locator('#bulkVideoApply')).toBeDisabled();
+ await page.locator('#bulkVideoPreview').click();
+ await page.locator('#bulkVideoApply').click();
+ await expect(page.locator('#status')).toContainText('Đã gắn 2 video vào 2 bài');
+ await expect(page.locator('#changeSummary')).toContainText('Đã sửa 2 bài: PU-002, PU-003');
+ await expect(page.locator('#bulkVideoText')).toHaveValue('');
+ const [download]=await Promise.all([page.waitForEvent('download'),page.locator('#download').click()]);
+ const doc=core.parseCurriculum(fs.readFileSync(await download.path(),'utf8'));
+ expect(core.validate(doc,{previous:FILE})).toEqual([]);
+ for(const [id,video,angle] of [['PU-002','AAAAAAAAAA1','back'],['PU-003','BBBBBBBBBB2','side']]){
+  const before=FILE.lessons.find(l=>l.id===id),after=doc.lessons.find(l=>l.id===id);
+  expect(after.media).toEqual([...(before.media||[]),{kind:'youtube',id:video,angle}]);
+  expect(after.revision).toBe(before.revision+1);expect(after.assessmentVersion).toBe(before.assessmentVersion);
+ }
+ const overflow=await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);
+ expect(overflow).toBeLessThanOrEqual(2);
+});

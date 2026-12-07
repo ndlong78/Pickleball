@@ -6,7 +6,9 @@ Bản mới nhất đứng đầu. Mỗi bản phát hành thêm một mục ở
 
 ## Các bản phát hành (V5.15 trở đi)
 
-**V5.46.2 — 06/12/2026 (đang PR):** Sửa lỗi V5.46.1: máy đã cài app (có service worker) mở `/cms/` báo "Không kiểm tra được quyền lúc này" vì trang thiếu `PICKLEUP_BUILD`, nên bước kiểm tra với service worker trước khi đăng nhập trả `upgrade_required`. Trang `/cms/` nay khai báo cùng phiên bản (do `npm run bump` đồng bộ và kiểm tra); khi app vừa có bản mới, CMS báo đóng tab khác rồi tải lại. Không đổi backend ([LL-017](docs/LESSONS_LEARNED.md)).
+**V5.47.0 — 07/12/2026 (đang PR):** CMS: **Gắn video hàng loạt**: dán danh sách `PU-xxx <link YouTube>` (một video mỗi dòng, dán được CSV), xem trước số video sẽ gắn/đã có/dòng lỗi rồi gắn vào nhiều bài một lần; mỗi bài tăng `revision`, không đổi đề. Dùng để gắn 120 video sơ đồ sân. App người tập không đổi. [Release notes](docs/releases/RELEASE_V5.47.0.md).
+
+**V5.46.2 — 06/12/2026 (đã phát hành, #110):** Sửa lỗi V5.46.1: máy đã cài app (có service worker) mở `/cms/` báo "Không kiểm tra được quyền lúc này" vì trang thiếu `PICKLEUP_BUILD`, nên bước kiểm tra với service worker trước khi đăng nhập trả `upgrade_required`. Trang `/cms/` nay khai báo cùng phiên bản (do `npm run bump` đồng bộ và kiểm tra); khi app vừa có bản mới, CMS báo đóng tab khác rồi tải lại. Không đổi backend ([LL-017](docs/LESSONS_LEARNED.md)).
 
 **V5.46.1 — 06/12/2026 (đã phát hành, #109):** Sửa lỗi V5.46.0: trang `/cms/` không bật đăng nhập (`auth-origin.js` chỉ cho phép đường dẫn của app), nên mọi người kể cả quản trị viên đều thấy "Bản này không có tài khoản nên không mở CMS". Thêm `/cms/` và `/cms/index.html` vào danh sách đường dẫn được dùng phiên đăng nhập trên địa chỉ chính; GitHub Pages vẫn khóa. Không đổi backend, quyền admin đã cấp giữ nguyên ([LL-017](docs/LESSONS_LEARNED.md)).
 

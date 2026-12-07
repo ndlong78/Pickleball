@@ -158,6 +158,37 @@ function newLesson(doc,{level,skill,focus}){
   drills:[12,12,15].map(minutes=>({minutes,name:'',instruction:'',check:''})),assessment:{attempts:20,target:14,instruction:''},warmup:10,testMinutes:6,cooldown:5,duration:60};
  return {...lesson,status:'draft',revision:1,assessmentVersion:1,assessmentHash:scoringHash(lesson),media:[]};
 }
+// V5.47 CMS bulk video: one line per video, "PU-001 <YouTube link or ID> [back|side|top|front]", separated by
+// spaces, commas, semicolons or tabs (a CSV row from YouTube Studio or the lesson-videos index works).
+// Returns a preview only; the CMS applies `add` through applyEdit so revisions follow the usual rules.
+const MAX_BULK_LINES=500,MAX_MEDIA=6;
+function bulkMedia(doc,input,{angle='top'}={}){
+ if(!ANGLES.includes(angle))throw new Error('Góc quay không hợp lệ');
+ const lines=String(input||'').split(/\r?\n/).map(l=>l.trim()).filter(Boolean);
+ if(lines.length>MAX_BULK_LINES)return {rows:[],add:{},count:0,error:'Tối đa '+MAX_BULK_LINES+' dòng mỗi lần'};
+ const lessons=new Map((doc?.lessons||[]).map(l=>[l.id,l])),add={},rows=[];
+ for(const [index,line] of lines.entries()){
+  const tokens=line.split(/[\s,;]+/).map(t=>t.replace(/^["']+|["']+$/g,'')).filter(Boolean);
+  const idToken=tokens.find(t=>/^PU-\d{3,4}$/i.test(t)),lessonId=idToken?idToken.toUpperCase():null;
+  // A link wins; a bare 11-character ID counts only when it is not a plain word (e.g. "transitions" in a title).
+  const fromLinks=tokens.filter(t=>/^https:/i.test(t)).map(youtubeId).filter(Boolean);
+  const bare=tokens.filter(t=>YOUTUBE_ID.test(t)&&!/^[a-z-]+$/.test(t));
+  const candidates=[...new Set(fromLinks.length?fromLinks:bare)],videoId=candidates.length===1?candidates[0]:null;
+  const rowAngle=tokens.map(t=>t.toLowerCase()).find(t=>ANGLES.includes(t))||angle;
+  const row={line:index+1,lessonId,videoId,angle:rowAngle};
+  const lesson=lessonId&&lessons.get(lessonId);
+  const existing=lesson?[...(lesson.media||[]),...(add[lessonId]||[])]:[];
+  if(!lessonId)row.status='error',row.reason='không thấy mã bài PU-xxx';
+  else if(!lesson)row.status='error',row.reason='không có bài '+lessonId;
+  else if(candidates.length>1)row.status='error',row.reason='mỗi dòng chỉ một video';
+  else if(!videoId)row.status='error',row.reason='không thấy link hoặc ID YouTube hợp lệ';
+  else if(existing.some(m=>m.id===videoId))row.status='already';
+  else if(existing.length>=MAX_MEDIA)row.status='error',row.reason='bài đã đủ '+MAX_MEDIA+' video';
+  else{row.status='add';(add[lessonId]||=[]).push({kind:'youtube',id:videoId,angle:rowAngle})}
+  rows.push(row);
+ }
+ return {rows,add,count:rows.filter(r=>r.status==='add').length};
+}
 // Runtime lesson objects keep the legacy shape plus revision/version/media.
 function runtime(lesson){const {assessmentHash,...rest}=lesson;return rest}
 const stringify=doc=>JSON.stringify(doc,null,1)+'\n';
@@ -179,7 +210,7 @@ function parseCurriculum(source,{previous=false}={}){
  if(HEAD+JSON.stringify(doc,null,1)+tail!==source)throw new Error('curriculum.js chưa đúng định dạng chuẩn; xuất lại từ cms/');
  return doc;
 }
-const api=Object.freeze({SCHEMA,SKILLS,LEVELS,STATUSES,ANGLES,FOCI,MAX_ASSESSMENT_VERSION,newLesson,nextId,canonical,scoringHash,withMeta,youtubeId,embedUrl,validate,applyEdit,runtime,stringify,renderCurriculum,parseCurriculum});
+const api=Object.freeze({SCHEMA,SKILLS,LEVELS,STATUSES,ANGLES,FOCI,MAX_ASSESSMENT_VERSION,bulkMedia,newLesson,nextId,canonical,scoringHash,withMeta,youtubeId,embedUrl,validate,applyEdit,runtime,stringify,renderCurriculum,parseCurriculum});
 root.PICKLEUP_CONTENT=api;
 if(typeof module!=='undefined')module.exports=api;
 })(typeof window==='undefined'?globalThis:window);

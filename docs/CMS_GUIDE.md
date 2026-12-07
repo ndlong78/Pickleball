@@ -23,6 +23,12 @@ Dành cho HLV và người quản lý nội dung. Không cần cài đặt hay t
 6. **Đổi đề kiểm tra** (vùng mục tiêu, hướng dẫn kiểm tra, mục tiêu /20): sửa được từ V5.23.0, nhưng mỗi lần sửa là một **phiên bản đề mới**. Điểm cũ của người tập ở bài đó vẫn được giữ, nhưng không còn so với điểm mới và xu hướng bắt đầu lại. CMS hiện cảnh báo vàng và yêu cầu đánh dấu ô **"Tôi hiểu…"** ở mục Xuất bản thì mới xuất được. Sửa chính tả trong các ô này cũng tính là đổi đề, nên chỉ sửa khi thật sự cần.
 7. Trường có dấu 🔒 (số lượt kiểm tra 20, số phút drill, kỹ năng, cấp độ) vẫn khóa.
 
+### Gắn video hàng loạt (từ V5.47.0)
+1. Ở cột trái mở **🎬 Gắn video hàng loạt**.
+2. Dán danh sách, mỗi dòng một video: `PU-001 https://youtu.be/xxxxxxxxxxx`. Dán được dòng CSV (ví dụ từ bảng tính có cột mã bài và link). Muốn góc khác cho một dòng thì ghi thêm `side`, `back`, `front` hoặc `top` trên dòng đó.
+3. Chọn **Góc quay mặc định** (video sơ đồ sân xuất từ app dùng **Trên cao**), bấm **Xem trước**: CMS báo số video sẽ gắn, video đã có (bỏ qua) và từng dòng lỗi.
+4. Bấm **Gắn vào bài**, kiểm tra vài bài, rồi xuất như mục 3.
+
 ### Thêm bài mới (từ V5.25.0)
 1. Ở cột trái bấm **+ Thêm bài mới**, chọn cấp độ, kỹ năng và (với bài từ 3.0) trọng tâm chiến thuật, rồi bấm **Tạo bài nháp**. Bài nhận mã kế tiếp (ví dụ `PU-081`); mã, cấp độ, kỹ năng và số phút không đổi được sau khi tạo.
 2. Điền đủ tên bài, mục tiêu, chuẩn bị, 3 điểm cần nhớ, lỗi thường gặp, 3 drill, vùng mục tiêu, hướng dẫn kiểm tra và mục tiêu /20. Còn ô trống thì chưa xuất được.

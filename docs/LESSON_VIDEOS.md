@@ -25,7 +25,7 @@ Kết quả: `PU-xxx.mp4`, `shot-lists/`, `index.csv` (id, cấp độ, kỹ nă
 
 1. YouTube Studio → Tải video lên → chế độ **Không công khai (Unlisted)**. Tiêu đề gợi ý: `PickleUp PU-001 — <tiêu đề bài>`; mô tả chép câu lưu ý ở thẻ kết.
 2. Lấy ID 11 ký tự trong đường dẫn video.
-3. CMS (`/cms/`) → bài PU-xxx → Video: dán ID, góc quay **Trên cao** (`top`) → tăng `revision` → lưu theo quy trình CMS hiện có.
+3. CMS (`/cms/`) → **🎬 Gắn video hàng loạt** (từ V5.47.0): dán mỗi dòng `PU-xxx <link YouTube>`, góc mặc định **Trên cao** (`top`), Xem trước → Gắn vào bài → xuất `curriculum.js` theo quy trình CMS. Gắn lẻ từng bài vẫn làm được ở phần Video của bài.
 4. Khi có video quay thật đã được HLV duyệt: thêm video đó (góc `side`/`back`), giữ hoặc gỡ video sơ đồ.
 
 ## Giới hạn
