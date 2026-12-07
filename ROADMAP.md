@@ -1,6 +1,6 @@
 # PICKLEUP — PRODUCT ROADMAP
 
-**Hiện hành (07/12/2026):** V5.46.2 trên `main` (CMS chỉ mở cho quản trị viên; nhập lại số đo video; hình động sơ đồ sân ở Học viện và Trên sân, 120 video MP4 + kịch bản quay; CI chạy 2 shard); V5.47.0 (CMS gắn video hàng loạt) đang PR. Lịch sử từng bản: [CHANGELOG.md](CHANGELOG.md).
+**Hiện hành (07/12/2026):** V5.47.0 trên `main` (CMS chỉ mở cho quản trị viên và gắn video hàng loạt; nhập lại số đo video; hình động sơ đồ sân ở Học viện và Trên sân, 120 video MP4 + kịch bản quay; CI chạy 2 shard, ~10 phút). Lịch sử từng bản: [CHANGELOG.md](CHANGELOG.md).
 
 ## Lộ trình tiếp theo
 Sắp theo thứ tự ưu tiên, không gắn thời gian: [docs/PLAN_NEXT.md](docs/PLAN_NEXT.md).
@@ -9,7 +9,7 @@ Sắp theo thứ tự ưu tiên, không gắn thời gian: [docs/PLAN_NEXT.md](d
 2. **Chứng cứ thật (owner):** A1 thiết bị thật, A2 diễn tập khôi phục và dung lượng.
 3. **Độ bền dữ liệu:** B3 ngoại tuyến và xung đột (xong phần mã, V5.41.3; còn kiểm thiết bị thật), B4 dọn nhật ký đồng bộ (theo số đo), B5 nhập lại dữ liệu tài khoản (V5.42.0).
 4. **Video khi có clip:** `ready-v2`, `serve-v1` hoặc dừng.
-5. **Nội dung:** HLV duyệt.
+5. **Nội dung:** HLV duyệt; video sơ đồ sân (V5.43.1) gắn bằng CMS hàng loạt (V5.47.0).
 6. **CI:** shard, gate-guard thành workflow bắt buộc.
 
 Cần owner quyết: Web Push, HLV xem tiến bộ, thống kê ẩn danh, nâng gói.
